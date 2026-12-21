@@ -256,11 +256,14 @@ localStorage.setItem(LK,user.id);set('ok')
 busy=false}
 window.sbPush=function(){if(!user){set('loc');return}set('bz');clearTimeout(tm);tm=setTimeout(function(){busy?window.sbPush():sync()},1500)};
 function R(t){$('syR').textContent=t}
-function auth(up){var cr={email:$('syE').value.trim(),password:$('syP').value};R('...');
+function auth(up){var cr={email:$('syE').value.trim(),password:$('syP').value};
+if(!cr.email||cr.password.length<6){R('أدخل بريداً صحيحاً وكلمة مرور 6 أحرف على الأقل');return}
+R('...');
 (up?c.auth.signUp(cr):c.auth.signInWithPassword(cr)).then(function(r){
-if(r.error){R(r.error.message);return}
-if(!r.data.session){R('تحقق من بريدك لتأكيد الحساب ثم سجّل الدخول');return}
-m.hidden=true})}
+if(r.error){var x=r.error.message||'';R(/rate limit/i.test(x)?'تجاوزت حد رسائل التأكيد، انتظر أو عطّل تأكيد البريد':/not confirmed/i.test(x)?'البريد غير مؤكَّد: افتح رسالة التأكيد في بريدك':/invalid login/i.test(x)?'البريد أو كلمة المرور غير صحيحة':x);return}
+if(up&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length){R('هذا البريد مسجَّل مسبقاً، اضغط «دخول»');return}
+if(!r.data.session){R('أُرسلت رسالة تأكيد إلى بريدك، افتح الرابط ثم اضغط «دخول»');return}
+m.hidden=true}).catch(function(){R('تعذّر الاتصال بـ Supabase، تحقق من الرابط والإنترنت')})}
 $('syI').onclick=function(){auth(false)};
 $('syU').onclick=function(){auth(true)};
 $('syX').onclick=function(){m.hidden=true};
