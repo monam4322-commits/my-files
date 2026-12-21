@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-compass-فع ';
+const CACHE_NAME = 'my-compass-v4 ';
 const ASSETS = [
   './',
   './index.html',
