@@ -71,7 +71,9 @@ td.n{text-align:start;font-size:13px;white-space:nowrap}
 .stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}
 .stg .c{margin:0}
 .sv{display:block;font-size:1.25rem;color:var(--ac)}
-.cl{position:absolute;top:10px;inset-inline-start:10px;border:1px solid var(--bd);background:var(--ac2);color:var(--ac);border-radius:999px;font:inherit;font-size:11px;padding:3px 10px;cursor:pointer}
+.cl{position:absolute;top:8px;inset-inline-start:8px;width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);background:var(--ac2);color:var(--ac);font:inherit;font-size:13px;line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cl::after{content:'';position:absolute;bottom:-2px;inset-inline-end:-2px;width:9px;height:9px;border-radius:50%;background:#9aa39c;border:2px solid var(--card)}
+.cl.ok::after{background:#3fa66b}.cl.busy::after{background:#e0a030}.cl.err::after{background:#d9534f}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .sg{border:1px solid var(--bd);background:var(--bg);color:var(--mut);border-radius:999px;font:inherit;padding:7px 16px;cursor:pointer}
 .sg.on{background:var(--ac);color:#fff;border-color:var(--ac)}
@@ -90,7 +92,7 @@ td.n{text-align:start;font-size:13px;white-space:nowrap}
 <div class="shell">
 <aside class="side"><div class="brand"><i>✦</i><b id="sT">بُوصْلَتِي</b><span id="sN">لَاجْ</span></div><nav class="nv" id="nv"></nav></aside>
 <main class="main">
-<header class="hero" style="position:relative"><button id="cl" class="cl" data-a="sy" type="button"></button><h1><span class="ar" id="tAr" lang="ar" dir="rtl">بُوصْلَتِي</span><span class="dv" aria-hidden="true">|</span><span class="en" id="tEn" lang="en" dir="ltr">My Compass</span></h1><p><span class="ar" id="nAr" lang="ar" dir="rtl">لَاجْ</span><span class="dv" aria-hidden="true">|</span><span class="en" id="nEn" lang="en" dir="ltr">Laj</span></p></header>
+<header class="hero" style="position:relative"><button id="cl" class="cl" data-a="sy" type="button" aria-label="المزامنة">☁</button><h1><span class="ar" id="tAr" lang="ar" dir="rtl">بُوصْلَتِي</span><span class="dv" aria-hidden="true">|</span><span class="en" id="tEn" lang="en" dir="ltr">My Compass</span></h1><p><span class="ar" id="nAr" lang="ar" dir="rtl">لَاجْ</span><span class="dv" aria-hidden="true">|</span><span class="en" id="nEn" lang="en" dir="ltr">Laj</span></p></header>
 <div id="v"></div>
 </main>
 </div>
@@ -238,7 +240,7 @@ function keep(d){if(hasData(d))try{localStorage.setItem(PRE,JSON.stringify(d))}c
 function typing(){var a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
 function tm(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
 function stText(){var T={none:'☁ غير مسجّلة',cfg:'☁ المزامنة غير مفعّلة',off:'☁ بلا اتصال',busy:'☁ جارٍ المزامنة…',ok:'☁ تمت المزامنة '+tm(),err:'☁ تعذّرت المزامنة'};return T[SY.st]+(SY.tx?' — '+SY.tx:'')}
-function badge(st,tx){SY.st=st;SY.tx=tx||'';var c=gid('cl'),s=gid('sy-st');if(c)c.textContent=stText().split(' — ')[0];if(s)s.textContent=stText()}
+function badge(st,tx){SY.st=st;SY.tx=tx||'';var c=gid('cl'),s=gid('sy-st');if(c){c.className='cl '+st;c.title=stText();c.setAttribute('aria-label',stText())}if(s)s.textContent=stText()}
 function smsg(t){SY.msg=t;var m=gid('sy-m');if(m)m.textContent=t}
 function arErr(m){m=m||'';if(/Invalid login/i.test(m))return 'البريد أو كلمة المرور غير صحيحة.';if(/not confirmed/i.test(m))return 'أكّدي بريدك أولاً من الرسالة المرسلة إليك.';if(/already registered/i.test(m))return 'هذا البريد مسجّل، جرّبي تسجيل الدخول.';if(/Password should/i.test(m))return 'كلمة المرور قصيرة (6 أحرف على الأقل).';return 'تعذّر الطلب: '+m}
 function syCard(){
