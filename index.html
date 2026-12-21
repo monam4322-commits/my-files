@@ -258,7 +258,7 @@ var r=a=='su'?await SB.auth.signUp({email:em,password:pw}):await SB.auth.signInW
 if(r.error){smsg(arErr(r.error.message));return}
 if(a=='su'&&!(r.data&&r.data.session))smsg('تم إنشاء الحساب. افتحي رسالة التأكيد في بريدك ثم سجّلي الدخول.')}
 async function push(base,snap){
-var r=await SB.from('compass_sync').update({data:snap}).eq('user_id',CU.id).eq('updated_at',base).select('updated_at');
+var r=await SB.from('compass_journal').update({data:snap}).eq('user_id',CU.id).eq('updated_at',base).select('updated_at');
 if(r.error)throw r.error;return(r.data&&r.data.length)?r.data[0].updated_at:'x'}
 function pull(rem,bk){
 if(bk&&hasData(S))keep(pl());
@@ -276,11 +276,11 @@ SY.busy=1;SY.note='';badge('busy');
 try{
 for(var n=0;n<3;n++){
 var m=gm(),lm0=m.lm||0,snap=pl();
-var r=await SB.from('compass_sync').select('data,updated_at').eq('user_id',CU.id).maybeSingle();
+var r=await SB.from('compass_journal').select('data,updated_at').eq('user_id',CU.id).maybeSingle();
 if(r.error)throw r.error;
 var rem=r.data,has=rem&&rem.data&&rem.data.habits;
 if(!rem){
-var ins=await SB.from('compass_sync').insert({user_id:CU.id,data:snap}).select('updated_at').single();
+var ins=await SB.from('compass_journal').insert({user_id:CU.id,data:snap}).select('updated_at').single();
 if(ins.error){if(ins.error.code=='23505')continue;throw ins.error}
 fin(ins.data.updated_at,lm0);break}
 if(!has||rem.updated_at===m.base){
@@ -296,7 +296,7 @@ badge('ok',SY.note)}catch(e){badge('err',(e&&e.message)||'')}
 SY.busy=0;if(SY.again){SY.again=0;setTimeout(doSync,300)}}
 function rtOff(){if(SY.ch&&SB){try{SB.removeChannel(SY.ch)}catch(e){}}SY.ch=null}
 function rtOn(){rtOff();if(!SB||!CU)return;
-SY.ch=SB.channel('compass-'+CU.id).on('postgres_changes',{event:'*',schema:'public',table:'compass_sync',filter:'user_id=eq.'+CU.id},function(){doSync()}).subscribe(function(s){if(s==='SUBSCRIBED')doSync()})}
+SY.ch=SB.channel('compass-'+CU.id).on('postgres_changes',{event:'*',schema:'public',table:'compass_journal',filter:'user_id=eq.'+CU.id},function(){doSync()}).subscribe(function(s){if(s==='SUBSCRIBED')doSync()})}
 function syInit(){
 if(!SUPABASE_URL||!SUPABASE_ANON_KEY){badge('cfg');return}
 if(typeof supabase==='undefined'||!supabase.createClient){badge('off');return}
