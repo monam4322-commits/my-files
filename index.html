@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><link rel="apple-touch-icon" href="icon.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><head><link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#687F6E">
@@ -20,14 +20,7 @@
 *{box-sizing:border-box}
 button,input,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-</script>
-{margin:0;background:var(--bg);color:var(--tx);font-family:var(--fa,'IBM Plex Sans Arabic'),'Tajawal',system-ui,sans-serif;font-size:calc(16px*var(--fs,1));line-height:1.5}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--fa,'IBM Plex Sans Arabic'),'Tajawal',system-ui,sans-serif;font-size:calc(16px*var(--fs,1));line-height:1.5}
 .shell{display:flex;min-height:100vh}
 .side{width:230px;flex:none;background:var(--card);border-inline-end:1px solid var(--bd);padding:1.2rem .8rem;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:1rem}
 .brand{text-align:center;padding-bottom:1rem;border-bottom:1px solid var(--bd)}
@@ -108,7 +101,7 @@ var KEY='life-journal-v1',S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.habits)S={habits:[{id:'h1',n:'القرآن'},{id:'h2',n:'الرياضة'},{id:'h3',n:'اللغة'},{id:'h4',n:'القراءة'}],lists:{},hlog:{},notes:{}};
 S.set=S.set||{};S.goals=S.goals||[];
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-ts',Date.now())}catch(e){}if(window.sbPush)sbPush()}
 var pad=function(n){return String(n).padStart(2,'0')};
 var fmt=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -228,6 +221,62 @@ document.addEventListener('input',function(e){var t=e.target;if(t.id=='note'){S.
 document.addEventListener('change',function(e){if(e.target.id=='tf'){S.set.tf=e.target.value;ap();save()}});
 document.addEventListener('mousedown',function(e){if(e.target.closest('[data-a="ad"],[data-a="ah"],[data-a="ag"]'))e.preventDefault()});
 ap();render();
+  (function(){
+var U='https://iltgeenkteeguhsipg.supabase.co',K='sb_publishable_g56p5x3kIZbF3HqdmNc6Hg_JjqDIeNY',
+TS=KEY+'-ts',LK=KEY+'-linked',user=null,busy=false,tm=null,c=null,$=function(i){return document.getElementById(i)};
+var st=document.createElement('style');
+st.textContent='#sy{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;z-index:99;display:flex;gap:6px}#sy button,#syM button,#syM input{font:inherit;font-size:.8rem;padding:.35rem .7rem;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}#syM{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}#syM[hidden]{display:none}#syM .sc{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:1rem;width:min(92vw,340px);display:flex;flex-direction:column;gap:.5rem}#syM input{border-radius:10px;direction:ltr}#syM p{margin:0;font-size:.8rem;color:var(--mut)}';
+document.head.appendChild(st);
+var b=document.createElement('div');b.id='sy';b.innerHTML='<button id="syS"></button><button id="syB">مزامنة الآن</button>';document.body.appendChild(b);
+var m=document.createElement('div');m.id='syM';m.hidden=true;m.innerHTML='<div class="sc"><b>تسجيل الدخول للمزامنة</b><input id="syE" type="email" placeholder="البريد الإلكتروني" autocomplete="email"><input id="syP" type="password" placeholder="كلمة المرور" autocomplete="current-password"><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="syI">دخول</button><button id="syU">حساب جديد</button><button id="syX">إغلاق</button></div><p id="syR"></p></div>';document.body.appendChild(m);
+function set(s){$('syS').textContent={ok:'متزامن',loc:'محفوظ محلياً',bz:'جارٍ المزامنة'}[s]}
+set('loc');
+if(!window.supabase)return;
+c=supabase.createClient(U,K);
+function ts(){return +localStorage.getItem(TS)||0}
+function apply(p,t){if(!p||!p.habits)return;S=p;S.set=S.set||{};S.goals=S.goals||[];try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(TS,t)}catch(e){}ap();render()}
+function mg(a,b){
+if(Array.isArray(a)&&Array.isArray(b)){var seen={},o=[];a.concat(b).forEach(function(x){var k=x&&typeof x=='object'&&x.id!=null?'i'+x.id:JSON.stringify(x);if(!seen[k]){seen[k]=1;o.push(x)}});return o}
+if(a&&b&&typeof a=='object'&&typeof b=='object'&&!Array.isArray(a)&&!Array.isArray(b)){var r={};Object.keys(b).concat(Object.keys(a)).forEach(function(k){r[k]=k in a?(k in b?mg(a[k],b[k]):a[k]):b[k]});return r}
+return a===undefined||a===null||a===''?b:a}
+async function push(t){var r=await c.from('compass_sync').upsert({user_id:user.id,payload:S,updated_at:new Date(t).toISOString()});if(r.error)throw r.error}
+async function sync(){
+if(!user||busy)return;busy=true;set('bz');
+try{
+var r=await c.from('compass_sync').select('payload,updated_at').eq('user_id',user.id).maybeSingle();
+if(r.error)throw r.error;
+var lt=ts(),row=r.data,first=localStorage.getItem(LK)!=user.id;
+if(!row){var t0=lt||Date.now();localStorage.setItem(TS,t0);await push(t0)}
+else{var rt=Date.parse(row.updated_at);
+if(first){var t=Date.now();apply(mg(row.payload,S),t);await push(t)}
+else if(rt>lt)apply(row.payload,rt);
+else if(lt>rt)await push(lt)}
+localStorage.setItem(LK,user.id);set('ok')
+}catch(e){set('loc')}
+busy=false}
+window.sbPush=function(){if(!user){set('loc');return}set('bz');clearTimeout(tm);tm=setTimeout(function(){busy?window.sbPush():sync()},1500)};
+function R(t){$('syR').textContent=t}
+function auth(up){var cr={email:$('syE').value.trim(),password:$('syP').value};R('...');
+(up?c.auth.signUp(cr):c.auth.signInWithPassword(cr)).then(function(r){
+if(r.error){R(r.error.message);return}
+if(!r.data.session){R('تحقق من بريدك لتأكيد الحساب ثم سجّل الدخول');return}
+m.hidden=true})}
+$('syI').onclick=function(){auth(false)};
+$('syU').onclick=function(){auth(true)};
+$('syX').onclick=function(){m.hidden=true};
+$('syB').onclick=function(){user?sync():(m.hidden=false)};
+$('syS').onclick=function(){if(!user)m.hidden=false;else if(confirm('تسجيل الخروج من المزامنة؟'))c.auth.signOut()};
+c.auth.onAuthStateChange(function(ev,s){setTimeout(function(){user=s?s.user:null;if(user)sync();else set('loc')},0)});
+window.addEventListener('online',sync);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});
+setInterval(sync,60000);
+})();
 </script>
-</body>
+</body><script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
 </html>
