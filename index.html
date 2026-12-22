@@ -1082,7 +1082,7 @@ mr.ondataavailable=function(e){if(g==RC.gen&&e.data.size&&(seg.voice||ac.state!=
 var iv=setInterval(function(){if(mr.state=='inactive'||g!=RC.gen){clearInterval(iv);return}var now=Date.now(),age=now-t0;
 if(age>=12000||(age>=6000&&seg.voice&&now-seg.loud>450)){clearInterval(iv);mr.stop();chunk()}},200)})()}catch(e){if(g==RC.gen)rFail(e.name=='NotAllowedError'?'رُفض إذن المايكروفون. فعّله من إعدادات المتصفح.':'تعذّر الوصول إلى المايكروفون.')}}
 /* خدمة Tilawa: التعرف يتم داخل المتصفح. النموذج يُنزّل أول مرة ثم يُحفظ */
-var TL_URL='https://esm.sh/@tilawa/core@2.0.2/web?deps=onnxruntime-web@1.24.2';
+var TL_URL='./tilawa.bundle.js';
 var TL_WASM='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/dist/';
 var TL={lib:null,api:null,load:null};
 function tlLoad(){return TL.load||(TL.load=import(TL_URL).then(function(lib){TL.lib=lib;
@@ -1090,7 +1090,7 @@ return lib.createTilawa({wasmPaths:TL_WASM,onProgress:function(p){if(p.stage=='m
 .then(function(api){TL.api=api}).catch(function(e){TL.load=null;throw e}))}
 function rTilawa(g){
 if(!TL.api){RC.st='idle';RC.msg=tt('جارٍ تنزيل نموذج Tilawa…');rBar();
-tlLoad().then(function(){if(g!=RC.gen)return;RC.msg=tt('Tilawa جاهز. اضغط ابدأ.');rBar()}).catch(function(e){console.error(e);if(g==RC.gen)rFail('تعذّر تحميل Tilawa. تحقق من الاتصال.')});return}
+tlLoad().then(function(){if(g!=RC.gen)return;RC.msg=tt('Tilawa جاهز. اضغط ابدأ.');rBar()}).catch(function(e){console.error(e);if(g==RC.gen)rFail('تعذّر تحميل Tilawa ('+(TL.lib?'النموذج من tilawa.dev':'المكتبة tilawa.bundle.js')+(e&&e.stage?' / '+e.stage:'')+'): '+String(e&&e.message||e))});return}
 var prep;try{prep=TL.lib.prepareMicrophone()}catch(e){rFail('تعذّر الوصول إلى المايكروفون.');return}
 var els=rWords(),first=els[Math.min(RC.pos,els.length-1)];
 if(!first){prep.release();rFail('تعذّر تحميل الصفحة.');return}
