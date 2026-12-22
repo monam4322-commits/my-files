@@ -997,8 +997,7 @@ setTimeout(function(){qData().catch(function(){})},300);
 </script>
 <script>
 /* ===== التسميع ===== */
-var ASR_ENDPOINT='';  // رابط خدمة Quran ASR (تستقبل ملفاً صوتياً وتعيد {"text":"..."})
-var ASR_KEY='';  // اختياري. ظاهر لكل من يفتح الكود
+var ASR_ENDPOINT=SUPABASE_URL+'/functions/v1/quran-asr';  // دالة Supabase تمرر الصوت إلى Whisper على Groq (مفتاح Groq يبقى في الخادم)
 Object.assign(I18N.en,{"تسميع الصفحة":"Recite page","ابدأ":"Start","إيقاف مؤقت":"Pause","استئناف":"Resume","إنهاء":"End","إعادة":"Restart","مجاني بالمتصفح":"Free (browser)","خدمة Quran ASR":"Quran ASR service","اضغط ابدأ ثم اقرأ":"Press Start and recite","أستمع…":"Listening…","متوقف مؤقتاً":"Paused","المتصفح لا يدعم التعرف على الصوت. جرّب Chrome.":"This browser has no speech recognition. Try Chrome.","تعذّر الوصول إلى المايكروفون.":"Microphone unavailable.","أضف رابط الخدمة في ASR_ENDPOINT أعلى الكود.":"Set ASR_ENDPOINT in the code.","تعذّر الاتصال بخدمة التعرف.":"Recognition service failed."});
 if(I18N.tr)Object.assign(I18N.tr,{"تسميع الصفحة":"Sayfayı ezberden oku","ابدأ":"Başla","إيقاف مؤقت":"Duraklat","استئناف":"Devam et","إنهاء":"Bitir","إعادة":"Baştan","مجاني بالمتصفح":"Ücretsiz (tarayıcı)","خدمة Quran ASR":"Quran ASR hizmeti","اضغط ابدأ ثم اقرأ":"Başla’ya bas ve oku","أستمع…":"Dinliyorum…","متوقف مؤقتاً":"Duraklatıldı","المتصفح لا يدعم التعرف على الصوت. جرّب Chrome.":"Tarayıcı ses tanımayı desteklemiyor. Chrome’u dene.","تعذّر الوصول إلى المايكروفون.":"Mikrofona erişilemedi.","أضف رابط الخدمة في ASR_ENDPOINT أعلى الكود.":"Kodda ASR_ENDPOINT’yi ayarla.","تعذّر الاتصال بخدمة التعرف.":"Tanıma hizmeti başarısız."});
 var RC={from:0,heard:'',tail:'',ops:[],done:[],open:false,st:'idle',mode:'web',pos:0,page:0,cur:'',msg:'',gen:0,rec:null,stream:null,ac:null,line:null};
@@ -1056,14 +1055,19 @@ r.onsoundstart=function(){rLevel(.5)};r.onsoundend=function(){rLevel(0)};
 r.onerror=function(e){if(g!=RC.gen)return;var m={'not-allowed':'رُفض إذن المايكروفون. فعّله من إعدادات المتصفح.','service-not-allowed':'رُفض إذن المايكروفون. فعّله من إعدادات المتصفح.','audio-capture':'لا يوجد مايكروفون متاح.',network:'تعذّر الاتصال بخدمة التعرف.','language-not-supported':'تعذّر الاتصال بخدمة التعرف.'}[e.error];if(m)rFail(m)};
 r.onend=function(){if(g!=RC.gen||RC.st!='on')return;done=0;setTimeout(function(){if(g==RC.gen)try{r.start()}catch(e){}},250)};
 try{r.start()}catch(e){rFail('تعذّر الوصول إلى المايكروفون.')}}
-async function rSend(blob,g){try{var f=new FormData();f.append('file',blob,'a.'+(blob.type.indexOf('mp4')>=0?'mp4':'webm'));
-var r=await fetch(ASR_ENDPOINT,{method:'POST',body:f,headers:ASR_KEY?{Authorization:'Bearer '+ASR_KEY}:{}});if(!r.ok)throw 0;var j=await r.json();if(g==RC.gen)rHear(j.text||[].concat(j.words||[]).join(' '),true)}catch(e){if(g==RC.gen)rFail('تعذّر الاتصال بخدمة التعرف.')}}
-async function rAsr(g){if(!ASR_ENDPOINT){rFail('أضف رابط الخدمة في ASR_ENDPOINT أعلى الكود.');return}
+async function rSend(blob,g){try{var f=new FormData();f.append('file',blob,'a.'+(blob.type.indexOf('mp4')>=0?'mp4':blob.type.indexOf('ogg')>=0?'ogg':'webm'));
+var h={apikey:SUPABASE_ANON_KEY},se=SB&&(await SB.auth.getSession()).data.session;if(se)h.Authorization='Bearer '+se.access_token;
+var r=await fetch(ASR_ENDPOINT,{method:'POST',body:f,headers:h});if(!r.ok)throw r.status;var j=await r.json();if(g==RC.gen&&j.text)rHear(j.text,true)}catch(e){if(g==RC.gen)rFail(e===401?'سجّل الدخول من الإعدادات لاستخدام خدمة التعرف.':e===429?'بلغت خدمة التعرف حدّها المؤقت. حاول لاحقاً.':'تعذّر الاتصال بخدمة التعرف.')}}
+async function rAsr(g){
 try{var s=await navigator.mediaDevices.getUserMedia({audio:true});if(g!=RC.gen){s.getTracks().forEach(function(t){t.stop()});return}RC.stream=s;
 var ac=RC.ac=new AudioContext(),an=ac.createAnalyser(),buf=new Uint8Array(256);an.fftSize=256;ac.createMediaStreamSource(s).connect(an);
-(function meter(){if(g!=RC.gen)return;an.getByteTimeDomainData(buf);var m=0;for(var i=0;i<buf.length;i++)m=Math.max(m,Math.abs(buf[i]-128));rLevel(m/64);requestAnimationFrame(meter)})();
-RC.q=Promise.resolve();(function chunk(){if(g!=RC.gen||RC.ending)return;var mr=RC.mr=new MediaRecorder(s);mr.ondataavailable=function(e){if(g==RC.gen&&e.data.size)RC.q=RC.q.then(function(){return rSend(e.data,g)})};mr.start();
-setTimeout(function(){if(mr.state!='inactive')mr.stop();chunk()},5000)})()}catch(e){if(g==RC.gen)rFail(e.name=='NotAllowedError'?'رُفض إذن المايكروفون. فعّله من إعدادات المتصفح.':'تعذّر الوصول إلى المايكروفون.')}}
+(function meter(){if(g!=RC.gen)return;an.getByteTimeDomainData(buf);var m=0;for(var i=0;i<buf.length;i++)m=Math.max(m,Math.abs(buf[i]-128));rLevel(m/64);if(m>8&&RC.seg){RC.seg.voice=true;RC.seg.loud=Date.now()}requestAnimationFrame(meter)})();
+if(ac.state=='suspended')ac.resume();
+/* المقطع من 8 إلى 20 ثانية ويُقطع عند سكتة القارئ: لا تنشطر الكلمات وتقل الطلبات. المقطع الصامت لا يُرسل */
+RC.q=Promise.resolve();(function chunk(){if(g!=RC.gen||RC.ending)return;var mr=RC.mr=new MediaRecorder(s),seg=RC.seg={voice:false,loud:0},t0=Date.now();
+mr.ondataavailable=function(e){if(g==RC.gen&&e.data.size&&(seg.voice||ac.state!='running'))RC.q=RC.q.then(function(){return rSend(e.data,g)})};mr.start();
+var iv=setInterval(function(){if(mr.state=='inactive'||g!=RC.gen){clearInterval(iv);return}var now=Date.now(),age=now-t0;
+if(age>=20000||(age>=8000&&seg.voice&&now-seg.loud>600)){clearInterval(iv);mr.stop();chunk()}},200)})()}catch(e){if(g==RC.gen)rFail(e.name=='NotAllowedError'?'رُفض إذن المايكروفون. فعّله من إعدادات المتصفح.':'تعذّر الوصول إلى المايكروفون.')}}
 /* ينتظر آخر مقطع صوتي قبل الإيقاف */
 async function rStop(state){if(RC.ending)return;var g=RC.gen;RC.st=state;RC.ending=true;var m=RC.mr;
 if(m&&m.state!='inactive'){await new Promise(function(ok){m.onstop=ok;m.stop()});await RC.q}
@@ -1096,6 +1100,7 @@ var rPaint=qPaint;qPaint=function(box,D){rPaint(box,D);if(RC.open){if(RC.page!=q
 var rRender=render;render=function(){rRender();if(RC.open&&!document.getElementById('mus-b'))rEnd()};
 var RT={"صحيحة":["Correct","Doğru"],"ساقطة":["Skipped","Atlanan"],"مستبدلة":["Substituted","Değişen"],"زيادة":["Extra","Fazla"],"إغلاق":["Close","Kapat"],"نتيجة التسميع":["Recitation result","Okuma sonucu"],"النتيجة تقريبية من التعرف الآلي، وليست تدقيقاً للتجويد.":["Approximate speech recognition result, not a tajweed check.","Yaklaşık ses tanıma sonucu, tecvid denetimi değil."],"رُفض إذن المايكروفون. فعّله من إعدادات المتصفح.":["Microphone permission denied. Enable it in browser settings.","Mikrofon izni reddedildi. Tarayıcı ayarlarından aç."],"لا يوجد مايكروفون متاح.":["No microphone found.","Mikrofon bulunamadı."]};
 Object.keys(RT).forEach(function(k){I18N.en[k]=RT[k][0];if(I18N.tr)I18N.tr[k]=RT[k][1]});
+I18N.en["سجّل الدخول من الإعدادات لاستخدام خدمة التعرف."]='Sign in from Settings to use the recognition service.';I18N.en["بلغت خدمة التعرف حدّها المؤقت. حاول لاحقاً."]='Recognition limit reached. Try again later.';if(I18N.tr){I18N.tr["سجّل الدخول من الإعدادات لاستخدام خدمة التعرف."]='Tanıma hizmeti için Ayarlar’dan giriş yap.';I18N.tr["بلغت خدمة التعرف حدّها المؤقت. حاول لاحقاً."]='Tanıma sınırına ulaşıldı. Sonra tekrar dene.'}
 var RT2={"نسبة المطابقة":["Match","Eşleşme"],"عدد المواضع":["Places to review","Hatalı yer"],"مراجعة الأخطاء فقط":["Review mistakes only","Yalnızca hataları gözden geçir"],"الصفحة التالية":["Next page","Sonraki sayfa"],"استمع للآية":["Play ayah","Ayeti dinle"],"الصوت غير متاح الآن.":["Audio is unavailable.","Ses şu anda yok."]};
 Object.keys(RT2).forEach(function(k){I18N.en[k]=RT2[k][0];if(I18N.tr)I18N.tr[k]=RT2[k][1]});
 I18N.en["آخر التسميعات"]='Recent recitations';I18N.en["إيقاف التسميع"]='Stop reciting';if(I18N.tr){I18N.tr["آخر التسميعات"]='Son okumalar';I18N.tr["إيقاف التسميع"]='Okumayı durdur'}
