@@ -260,6 +260,10 @@ body.qzen .mus-h,body.qzen .mus-nav{display:none}
 .qtf p{margin:0 0 6px}.qtf small{opacity:.65}
 @media (min-width:700px){#qwrap{max-width:760px}body.qfull .mus,body.qfull .mus-nav{max-width:900px}}
 .qx{border:0;background:var(--band);color:var(--ink);border-radius:8px;width:32px;height:28px;cursor:pointer}
+
+/* قارئ المصحف: توسيط الصفحة وراحة العين عند قلب الشاشة */
+body.qfull #qwrap .mus,body.qfull #qwrap .mus-nav{margin-inline:auto;width:100%}
+@media (orientation:landscape) and (min-width:700px){body.qfull #qwrap .mus,body.qfull #qwrap .mus-nav{max-width:min(100%,760px)}}
 </style>
 </head>
 <body>
@@ -423,7 +427,7 @@ function suraOf(p){var n=0;QSP.forEach(function(x,i){if(x<=p)n=i});return n}
 var QDT=0;
 function qAyas(){return Array.isArray(S.qav)?S.qav:[]}
 function ayaAt(s,n){var L=qAyas();for(var i=0;i<L.length;i++)if(L[i].s==s&&L[i].n==n)return i;return -1}
-function qZ(){return Math.max(.8,Math.min(1.6,+S.set.qz||1))}
+function qZ(){return Math.max(.5,Math.min(1.6,+S.set.qz||1))}
 function qLH(){return Math.max(.9,Math.min(1.4,+S.set.qlh||1))}
 function qTools(){if(!P.qc)return '';var th=qTheme()[0];
 function step(label,k,val){return '<div class="qstep"><span>'+tt(label)+'</span><button data-a="qst" data-k="'+k+'" data-d="-1" aria-label="'+tt(label)+' −">'+(k=='qz'?'A−':'−')+'</button><b>'+Math.round(val*100)+'%</b><button data-a="qst" data-k="'+k+'" data-d="1" aria-label="'+tt(label)+' +">'+(k=='qz'?'A+':'+')+'</button></div>'}
@@ -507,7 +511,7 @@ box.onclick=function(e){var w=e.target.closest('[data-n]');if(Date.now()-QDT<400
 if(w&&!(P.qa&&P.qa.s==+w.dataset.s&&P.qa.n==+w.dataset.n))qSel({s:+w.dataset.s,n:+w.dataset.n},e.clientY>innerHeight*.55);else P.qa=null;render()};
 var sx=1,n=box.children.length,lines=[].slice.call(box.children);
 if(P.qf&&n){/* ملء الشاشة: الأسطر تتوزع على كامل الارتفاع */
-var w=box.clientWidth-8,room=box.clientHeight-4-n,fs=Math.min(w/D.manifest.line_width,room/(n*1.55)),zm=Math.max(1,qZ()),pitch=Math.min(room/n,fs*2.3)*zm;
+var w=box.clientWidth-8,room=box.clientHeight-4-n,nn=Math.max(n,15),fs=Math.min(w/D.manifest.line_width,room/(nn*1.55)),zm=qZ(),pitch=Math.min(room/n,fs*2.3)*zm;
 box.style.fontSize=(fs*zm)+'px';lines.forEach(function(l){l.style.lineHeight=pitch+'px'});
 if(zm==1)sx=Math.max(1,Math.min(1.1,w/(fs*D.manifest.line_width)));gid('mus').classList.toggle('zoom',zm>1)}
 else{var z2=qZ();if(z2!=1)box.style.fontSize=(parseFloat(box.style.fontSize)*z2)+'px';gid('mus').classList.toggle('zoom',z2>1)}
@@ -530,7 +534,7 @@ document.addEventListener('change',function(e){var i=e.target.id;if(i=='q-su'||i
 var QSW=null;
 document.addEventListener('touchstart',function(e){var t=e.touches[0];QSW=!ED&&e.touches.length==1&&e.target.closest('#mus')?{x:t.clientX,y:t.clientY}:null},{passive:true});
 document.addEventListener('touchend',function(e){if(!QSW)return;var mb=gid('mus-b');if(mb&&mb.scrollWidth>mb.clientWidth+4){QSW=null;return}var t=e.changedTouches[0],dx=t.clientX-QSW.x,dy=t.clientY-QSW.y;QSW=null;if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)/2)return;qGo(qPage()+(dx>0?1:-1))},{passive:true});
-window.addEventListener('resize',function(){if(gid('mus'))qDraw()});
+var QRT=0;window.addEventListener('resize',function(){if(gid('mus')){qDraw();clearTimeout(QRT);QRT=setTimeout(function(){if(gid('mus'))qDraw()},300)}});
 function qrPages(q){var a=+q.from,b=+q.to;return a>0&&b>=a?b-a+1:0}
 function vQuran(){var td=fmt(new Date()),dn=(S.hlog[td]||{}).q,qp=S.qp||{},pg=qrPages(qp);
 function f(k,l){return '<div><label>'+tt(l)+'</label><input data-qp="'+k+'" type="number" inputmode="numeric" min="1" max="604" value="'+esc(qp[k]||'')+'"></div>'}
