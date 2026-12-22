@@ -981,8 +981,16 @@ window.addEventListener('scroll',stopLP,{passive:true});
 document.addEventListener('touchstart',function(e){var t=e.touches[0];SW=!ED&&e.touches.length==1&&e.target.closest('.main')&&!e.target.closest('input,textarea,select,.gr,#mus,.qsheet,.qact')?{x:t.clientX,y:t.clientY,t:Date.now()}:null},{passive:true});
 document.addEventListener('touchend',function(e){if(!SW)return;var t=e.changedTouches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y,quick=Date.now()-SW.t<600;SW=null;stopLP();
 if(!quick||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)/2)return;
-var ids=NAV.map(function(n){return n[0]}),i=ids.indexOf(view)+(dx<0?1:-1);if(i<0||i>=ids.length)return;
+var ids=NAV.map(function(n){return n[0]}),i=ids.indexOf(view)+(dx<0?-1:1);if(i<0||i>=ids.length)return;
 eat=Date.now()+400;view=ids[i];if(view=='quran'){P.az=null;P.ql=null};render();window.scrollTo(0,0);var on=document.querySelector('.nv button.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})},{passive:true});
+/* الضغط خارج أي نافذة منبثقة يغلقها */
+document.addEventListener('click',function(e){if(e.defaultPrevented)return;var t=e.target;
+if(gid('rcard')&&!t.closest('#rcard'))rCardOff();
+var sheet=(P.qc||P.ql)&&document.querySelector('.qsheet'),act=P.qa&&document.querySelector('.qact');
+if(sheet){if(t.closest('.qsheet .qbox'))return;P.qc=false;P.ql=null}
+else if(act){if(t.closest('.qact,#mus-b'))return;P.qa=null}
+else return;
+e.preventDefault();e.stopPropagation();render()},true);
 /* نقرتان على أي مساحة فارغة تفتحان المصحف بملء الشاشة */
 var TAP=null,TDN=null;
 document.addEventListener('pointerdown',function(e){TDN={x:e.clientX,y:e.clientY,t:Date.now()}},{passive:true});
@@ -1022,7 +1030,7 @@ for(var i=0;i<t.length;i++){var m=t[i+1]&&t[i].n+t[i+1].n;if(m&&R.indexOf(m)>=0)
 function rEval(tail){var els=rWords(),R=els.map(function(e){return rNorm(e.textContent)}).slice(RC.from),H=rTok(RC.heard+' '+(tail||''),R),d=rDiff(H,R);
 d.els=els;d.ops.forEach(function(o){if(o.r!=null){var e=els[RC.from+o.r];o.w=e.textContent;o.at=e.dataset.s+':'+e.dataset.n;o.i=RC.from+o.r}});return d}
 function rPaintOps(ops){var els=rWords();els.forEach(function(e){e.classList.remove('rok','rsub','rdel')});ops.forEach(function(o){if(o.i!=null&&els[o.i])els[o.i].classList.add('r'+o.k)})}
-function rReset(from){RC.from=from||0;RC.pos=RC.from;RC.heard='';RC.ops=[];RC.page=qPage()}
+function rReset(from){RC.from=from||0;RC.pos=RC.from;RC.heard='';RC.ops=[];RC.terr={};RC.tins={};RC.tseen={};RC.page=qPage()}
 function rHear(text,final){if(RC.st!='on'&&!RC.ending)return;if(RC.page!=qPage())rReset();
 if(!final){RC.tail=text;var p=rEval(text);var k=RC.pos;RC.pos=RC.from+p.end;rMark(true);RC.pos=k;return}
 RC.tail='';RC.heard+=' '+text;var d=rEval();RC.ops=d.ops;RC.pos=RC.from+d.end;rPaintOps(d.ops);rMark(true);
@@ -1049,6 +1057,7 @@ function rMark(scroll){var els=rWords();if(!els.length)return;rVeil(els);var e=e
 var ln=e.parentNode;if(RC.open&&scroll&&(ln!==RC.line||k!==RC.cur))e.scrollIntoView({block:'center',behavior:'smooth'});RC.line=ln;RC.cur=k}
 function rLevel(v){var m=gid('rlv');if(m)m.style.transform='scale('+(1+Math.min(1,v)*.9)+')'}
 function rHalt(){RC.gen++;RC.mr=null;RC.ending=false;if(RC.rec){try{RC.rec.abort()}catch(e){}RC.rec=null}
+if(RC.tlm){RC.tlm.stop().catch(function(){});RC.tlm=null}
 if(RC.stream){RC.stream.getTracks().forEach(function(t){t.stop()});RC.stream=null}if(RC.ac){RC.ac.close();RC.ac=null}rLevel(0)}
 function rFail(m){rHalt();RC.st='idle';RC.msg=tt(m);rBar()}
 function rWeb(g){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){rFail('المتصفح لا يدعم التعرف على الصوت. جرّب Chrome.');return}
@@ -1072,20 +1081,61 @@ RC.q=Promise.resolve();(function chunk(){if(g!=RC.gen||RC.ending)return;var mr=R
 mr.ondataavailable=function(e){if(g==RC.gen&&e.data.size&&(seg.voice||ac.state!='running'))RC.q=RC.q.then(function(){return rSend(e.data,g)})};mr.start();
 var iv=setInterval(function(){if(mr.state=='inactive'||g!=RC.gen){clearInterval(iv);return}var now=Date.now(),age=now-t0;
 if(age>=12000||(age>=6000&&seg.voice&&now-seg.loud>450)){clearInterval(iv);mr.stop();chunk()}},200)})()}catch(e){if(g==RC.gen)rFail(e.name=='NotAllowedError'?'رُفض إذن المايكروفون. فعّله من إعدادات المتصفح.':'تعذّر الوصول إلى المايكروفون.')}}
+/* خدمة Tilawa: التعرف يتم داخل المتصفح. النموذج يُنزّل أول مرة ثم يُحفظ */
+var TL_URL='https://esm.sh/@tilawa/core@2.0.2/web?deps=onnxruntime-web@1.24.2';
+var TL_WASM='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/dist/';
+var TL={lib:null,api:null,load:null};
+function tlLoad(){return TL.load||(TL.load=import(TL_URL).then(function(lib){TL.lib=lib;
+return lib.createTilawa({wasmPaths:TL_WASM,onProgress:function(p){if(p.stage=='model'&&RC.open&&RC.mode=='tilawa'){var s=document.querySelector('#rbar [role=status]');if(s)s.textContent=tt('جارٍ تنزيل نموذج Tilawa…')+' '+Math.round(p.fraction*100)+'%'}}})})
+.then(function(api){TL.api=api}).catch(function(e){TL.load=null;throw e}))}
+function rTilawa(g){
+if(!TL.api){RC.st='idle';RC.msg=tt('جارٍ تنزيل نموذج Tilawa…');rBar();
+tlLoad().then(function(){if(g!=RC.gen)return;RC.msg=tt('Tilawa جاهز. اضغط ابدأ.');rBar()}).catch(function(e){console.error(e);if(g==RC.gen)rFail('تعذّر تحميل Tilawa. تحقق من الاتصال.')});return}
+var prep;try{prep=TL.lib.prepareMicrophone()}catch(e){rFail('تعذّر الوصول إلى المايكروفون.');return}
+var els=rWords(),first=els[Math.min(RC.pos,els.length-1)];
+if(!first){prep.release();rFail('تعذّر تحميل الصفحة.');return}
+var su=+first.dataset.s,one=els.slice(RC.pos).every(function(e){return +e.dataset.s==su}),session;
+try{session=one?TL.api.startMemorization({surah:su+1,fromAyah:+first.dataset.n,toAyah:+els[els.length-1].dataset.n}):TL.api.startFreeRecitation()}
+catch(e){console.error(e);prep.release();rFail('تعذّر تشغيل Tilawa.');return}
+session.subscribe(function(ev){tlEvent(ev,g)});
+TL.api.listen(session,{prepared:prep,onLevel:function(db){if(g==RC.gen)rLevel((db+60)/50>0?(db+60)/50:0)}})
+.then(function(m){if(g!=RC.gen||RC.ending||RC.st!='on'){m.stop().catch(function(){});return}RC.tlm=m})
+.catch(function(e){console.error(e);prep.release();if(g==RC.gen)rFail(e.reason=='denied'?'رُفض إذن المايكروفون. فعّله من إعدادات المتصفح.':'تعذّر الوصول إلى المايكروفون.')})}
+/* يحوّل موضع Tilawa (سورة، آية، كلمة) إلى ترتيب الكلمة في الصفحة */
+function tlIndex(els,w){var a=[];els.forEach(function(e,i){if(+e.dataset.s==w.surah-1&&+e.dataset.n==w.ayah)a.push(i)});return a.length?a[Math.min(w.word,a.length)-1]:-1}
+function tlEvent(ev,g){if(g!=RC.gen||(RC.st!='on'&&!RC.ending))return;
+if(RC.page!=qPage()){rHalt();RC.st='idle';rBar();return}
+var els=rWords(),i,j;
+if(ev.type=='position'){if(ev.state!='locked'||!ev.observed.length)return;var c=ev.observed[0];i=tlIndex(els,c.word);if(i<RC.from)return;
+j=tlIndex(els,c.span.start);for(j=j<0?i:j;j<=i;j++)RC.tseen[j]=1;RC.pos=i+1}
+else if(ev.type=='checker'){i=tlIndex(els,ev.location);if(i<RC.from)return;
+if(ev.state=='resolved'){delete RC.terr[i];delete RC.tins[i]}
+else if(ev.state!='confirmed')return;
+else if(ev.errorClass=='added_word')RC.tins[i]=1;
+else if(ev.errorClass=='wrong_word')RC.terr[i]='sub';
+else if(ev.errorClass=='omitted_word')RC.terr[i]='del';
+else for(j=i;j<RC.pos&&!RC.tseen[j];j++)RC.terr[j]='del'}
+else return;
+var ops=[];for(i=RC.from;i<Math.min(RC.pos,els.length);i++){var e=els[i],o={k:RC.terr[i]||'ok',i:i,w:e.textContent,at:e.dataset.s+':'+e.dataset.n};ops.push(o);if(RC.tins[i])ops.push({k:'ins',h:tt('قرب')+' '+e.textContent})}
+RC.ops=ops;rPaintOps(ops.filter(function(o){return o.i!=null}));rMark(true);if(RC.st=='report')rBar();
+if(els.length&&RC.pos>=els.length&&RC.st=='on'&&!RC.ending)rStop('report')}
+var RT3={"Tilawa (مجاني، على الجهاز)":["Tilawa (free, on device)","Tilawa (ücretsiz, cihazda)"],"جارٍ تنزيل نموذج Tilawa…":["Downloading the Tilawa model…","Tilawa modeli indiriliyor…"],"Tilawa جاهز. اضغط ابدأ.":["Tilawa is ready. Press Start.","Tilawa hazır. Başla’ya bas."],"تعذّر تحميل Tilawa. تحقق من الاتصال.":["Could not load Tilawa. Check your connection.","Tilawa yüklenemedi. Bağlantını kontrol et."],"تعذّر تشغيل Tilawa.":["Could not start Tilawa.","Tilawa başlatılamadı."],"قرب":["near","yakın"]};
+Object.keys(RT3).forEach(function(k){I18N.en[k]=RT3[k][0];if(I18N.tr)I18N.tr[k]=RT3[k][1]});
 /* ينتظر آخر مقطع صوتي قبل الإيقاف */
 async function rStop(state){if(RC.ending)return;var g=RC.gen;RC.st=state;RC.ending=true;var m=RC.mr;
 if(m&&m.state!='inactive'){await new Promise(function(ok){m.onstop=ok;m.stop()});await RC.q}
+if(RC.tlm){try{await RC.tlm.stop()}catch(e){}if(g==RC.gen)RC.tlm=null}
 if(g!=RC.gen)return;if(RC.tail){var t=RC.tail;RC.tail='';rHear(t,true)}rHalt();if(state=='report')rLog();rBar()}
 /* سجل التسميع: يُحفظ مع بيانات المستخدم ويتزامن معها */
 function rLog(){var all=RC.done.concat(RC.ops),read=all.filter(function(o){return o.k!='ins'}).length;if(!read)return;
 var ok=all.filter(function(o){return o.k=='ok'}).length,bad=all.length-ok;
 S.tasmi=[{p:qPage(),d:fmt(new Date()),acc:Math.round(ok*100/read),n:bad}].concat(S.tasmi||[]).slice(0,50);save()}
 function rHist(){var h=(S.tasmi||[]).slice(0,3);return h.length?'<small>'+tt('آخر التسميعات')+'<br>'+h.map(function(x){return tt('ص')+' '+x.p+' · '+esc(x.d)+' · '+x.acc+'%'}).join('<br>')+'</small>':''}
-function rStart(){rHalt();RC.st='on';RC.msg='';var g=RC.gen;rBar();rMark(true);if(RC.mode=='asr')rAsr(g);else rWeb(g)}
+function rStart(){rHalt();RC.st='on';RC.msg='';var g=RC.gen;rBar();rMark(true);if(RC.mode=='asr')rAsr(g);else if(RC.mode=='tilawa')rTilawa(g);else rWeb(g)}
 function rBar(){var b=gid('rbar');if(!RC.open){if(b)b.remove();return}
 if(!b){b=document.createElement('div');b.id='rbar';document.body.appendChild(b)}
 function btn(a,l){return '<button class="sg'+(a=='go'?' on':'')+'" data-r="'+a+'">'+tt(l)+'</button>'}
-b.innerHTML='<div class="rrow"><span id="rlv" class="'+(RC.st=='on'?'live':'')+'">🎙</span><span role="status">'+esc(RC.msg||tt({on:'أستمع…',pause:'متوقف مؤقتاً',idle:'اضغط ابدأ ثم اقرأ',report:'نتيجة التسميع'}[RC.st]))+'</span></div><select id="rmode"><option value="web">'+tt('مجاني بالمتصفح')+'</option><option value="asr"'+(RC.mode=='asr'?' selected':'')+'>'+tt('خدمة Quran ASR')+'</option></select>'+(RC.st=='report'?rReport():RC.st=='idle'?rHist():'')+((RC.st=='on'||RC.st=='pause')?'<button class="rstop" data-r="end">⏹ '+tt('إيقاف التسميع')+'</button>':'')+'<div class="rrow">'
+b.innerHTML='<div class="rrow"><span id="rlv" class="'+(RC.st=='on'?'live':'')+'">🎙</span><span role="status">'+esc(RC.msg||tt({on:'أستمع…',pause:'متوقف مؤقتاً',idle:'اضغط ابدأ ثم اقرأ',report:'نتيجة التسميع'}[RC.st]))+'</span></div><select id="rmode"><option value="web">'+tt('مجاني بالمتصفح')+'</option><option value="asr"'+(RC.mode=='asr'?' selected':'')+'>'+tt('خدمة Quran ASR')+'</option><option value="tilawa"'+(RC.mode=='tilawa'?' selected':'')+'>'+tt('Tilawa (مجاني، على الجهاز)')+'</option></select>'+(RC.st=='report'?rReport():RC.st=='idle'?rHist():'')+((RC.st=='on'||RC.st=='pause')?'<button class="rstop" data-r="end">⏹ '+tt('إيقاف التسميع')+'</button>':'')+'<div class="rrow">'
 +(RC.st=='on'?btn('pause','إيقاف مؤقت'):btn('go',RC.st=='pause'?'استئناف':'ابدأ'))+btn('again','إعادة')+btn('hide',RC.hide?'إظهار الآيات':'إخفاء الآيات')+btn('close','إغلاق')+'</div>'}
 function rClass(){var m=gid('mus');if(m)m.classList.toggle('rreview',!!RC.rev)}
 function rEnd(){rCardOff();RC.rev=false;rClass();rHalt();RC.open=false;RC.st='idle';rMark(false);rPaintOps([]);rBar()}
