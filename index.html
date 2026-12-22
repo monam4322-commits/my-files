@@ -331,6 +331,15 @@ body.mc-theme-active .hs .h{border-radius:999px!important}
 #mc-toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);max-width:360px;margin:0 auto;z-index:1200;padding:12px 16px;background:var(--serenia-card);color:var(--serenia-ink);border:1px solid var(--serenia-olive);border-inline-start-width:5px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);text-align:start;font-size:14px;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-12px);transition:.25s}
 #mc-toast.on{opacity:1;visibility:visible;transform:none}
 #mc-toast.success{background:var(--serenia-olive);color:#fff}
+/* مكتبة المشاهدة */
+.rc{border-bottom:1px solid var(--bd);padding-bottom:8px}.rc .hit{border:0}
+.wq{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.wq select{flex:1 1 112px;min-width:0;width:auto;font:inherit;font-size:13px;padding:5px 8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:inherit}
+.wq button{min-width:38px;font-size:16px}.wq button.on{background:var(--ac);color:var(--on,#fff)}
+.wtag{display:inline-block;margin:3px 0;margin-inline-end:4px;padding:1px 9px;border-radius:99px;background:var(--ac2);color:var(--ac);font-size:11px;font-style:normal}
+.clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wbar{display:flex;gap:6px;margin:8px 0}.wbar select{flex:1;min-width:0}
+.wg{width:100%;margin-bottom:12px;padding:8px 12px;font:inherit;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:inherit}
 </style>
 </head>
 <body><div class="bot" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -369,6 +378,10 @@ Object.assign(I18N.en,{"تلقائي مع التطبيق":"Match app theme","ت�
 if(I18N.tr)Object.assign(I18N.tr,{"تلقائي مع التطبيق":"Uygulama temasıyla aynı","تلقائي":"Otomatik","أدوات القراءة":"Okuma araçları","«تلقائي» يتبع ثيم التطبيق.":"“Otomatik” uygulama temasını izler.","حجم الخط":"Yazı boyutu","تباعد الأسطر":"Satır aralığı","وضع القراءة الصافية":"Sade okuma modu","نهاية وردك اليومي":"Günlük virdinin sonu","العودة":"Geri","تفسير":"Tefsir","ترجمة":"Meal","تعذّر الجلب. يلزم اتصال بالإنترنت، ثم أعيدي الضغط.":"Yüklenemedi. İnternet bağlantısı gerekir; tekrar dokunun.","جارٍ التحميل…":"Yükleniyor…"});
 Object.assign(I18N.en,{"ذهبي":"Gold","وردي":"Rose","بنفسجي":"Purple","الملف والغرض":"Folder & purpose","بدون ملف":"No folder","ملف جديد":"New folder","اسم الملف، مثل: آيات للحفظ":"Folder name, e.g. To memorise","الغرض من هذا الملف":"Purpose of this folder","إنشاء الملف":"Create folder","الغرض من حفظ هذه الآية (اختياري)":"Why are you saving this ayah? (optional)","حفظ التعديل":"Save changes","إزالة":"Remove","حذف الملف":"Delete folder","حذف الملف؟ ستبقى آياته محفوظة بدون ملف.":"Delete folder? Its ayahs stay saved without a folder."});
 if(I18N.tr)Object.assign(I18N.tr,{"ذهبي":"Altın","وردي":"Gül","بنفسجي":"Mor","الملف والغرض":"Klasör ve amaç","بدون ملف":"Klasörsüz","ملف جديد":"Yeni klasör","اسم الملف، مثل: آيات للحفظ":"Klasör adı, ör. Ezberlenecekler","الغرض من هذا الملف":"Bu klasörün amacı","إنشاء الملف":"Klasör oluştur","الغرض من حفظ هذه الآية (اختياري)":"Bu ayeti neden kaydediyorsunuz? (isteğe bağlı)","حفظ التعديل":"Değişikliği kaydet","إزالة":"Kaldır","حذف الملف":"Klasörü sil","حذف الملف؟ ستبقى آياته محفوظة بدون ملف.":"Klasör silinsin mi? Ayetleri klasörsüz kayıtlı kalır."});
+Object.assign(I18N.en,{"الكل": "All", "الأفلام": "Movies", "المسلسلات": "Series", "كل الحالات": "All statuses", "♥ المفضّلة": "♥ Favorites", "مفضّل": "Favorite", "تقييمي": "My rating", "＋ أضف إلى…": "＋ Add to…", "مسجّل مسبقاً": "Already saved", "البلد": "Country", "الأقرب": "Best match", "التاريخ": "Date", "أبجدياً": "A–Z", "لا": "No", "نعم": "Yes", "لا توجد أعمال هنا بعد.": "Nothing here yet."});if(I18N.tr)Object.assign(I18N.tr,{"الكل": "Tümü", "الأفلام": "Filmler", "المسلسلات": "Diziler", "كل الحالات": "Tüm durumlar", "♥ المفضّلة": "♥ Favoriler", "مفضّل": "Favori", "تقييمي": "Puanım", "＋ أضف إلى…": "＋ Ekle…", "مسجّل مسبقاً": "Kayıtlı", "البلد": "Ülke", "الأقرب": "En yakın", "التاريخ": "Tarih", "أبجدياً": "A–Z", "لا": "Hayır", "نعم": "Evet", "لا توجد أعمال هنا بعد.": "Henüz bir şey yok."});
+Object.assign(I18N.en,{"كوميديا": "Comedy", "إثارة وتشويق": "Thriller", "غموض": "Mystery", "رومانسي": "Romance", "عائلي": "Family", "رسوم متحركة": "Animation", "دراما": "Drama", "أكشن": "Action", "خيال علمي": "Sci-Fi", "مغامرة": "Adventure", "فانتازيا": "Fantasy", "رعب": "Horror", "جريمة": "Crime", "كل الأنواع": "All genres", "نوع الفيلم": "Genre", "جارٍ الإضافة…": "Adding…", "＋ أضف أفلامي الـ13 (تمت المشاهدة)": "＋ Add my 13 films (watched)"});if(I18N.tr)Object.assign(I18N.tr,{"كوميديا": "Komedi", "إثارة وتشويق": "Gerilim", "غموض": "Gizem", "رومانسي": "Romantik", "عائلي": "Aile", "رسوم متحركة": "Animasyon", "دراما": "Dram", "أكشن": "Aksiyon", "خيال علمي": "Bilim kurgu", "مغامرة": "Macera", "فانتازيا": "Fantastik", "رعب": "Korku", "جريمة": "Suç", "كل الأنواع": "Tüm türler", "نوع الفيلم": "Tür", "جارٍ الإضافة…": "Ekleniyor…", "＋ أضف أفلامي الـ13 (تمت المشاهدة)": "＋ 13 filmimi ekle (izlendi)"});
+Object.assign(I18N.en,{"وثائقي": "Documentary", "نجاة": "Survival", "تحديث البوسترات": "Refresh posters", "＋ أضف أفلامي الـ33 مع البوسترات": "＋ Add my 33 films with posters"});if(I18N.tr)Object.assign(I18N.tr,{"وثائقي": "Belgesel", "نجاة": "Hayatta kalma", "تحديث البوسترات": "Posterleri yenile", "＋ أضف أفلامي الـ33 مع البوسترات": "＋ 33 filmimi posterleriyle ekle"});
+I18N.en['بوسترات لم تُجلب']='Posters not fetched';if(I18N.tr)I18N.tr['بوسترات لم تُجلب']='Alınamayan poster';
 var LANG='ar';try{LANG=localStorage.getItem('compass-lang')||'ar'}catch(e){}
 var AVK='compass-avatar';
 function avGet(){try{return localStorage.getItem(AVK)}catch(e){return null}}
@@ -402,11 +415,11 @@ function ws(d){return addD(d,-((d.getDay()+1)%7))}
 function L(k){return S.lists[k]||(S.lists[k]=[])}
 function dl(d,o){try{return d.toLocaleDateString(LANG,o)}catch(e){return fmt(d)}}
 var cur=new Date();cur.setHours(12,0,0,0);
-var view='home',P={pt:'day',eu:'langs',wt:'watch',az:null,zt:'adhkar',qv:'mushaf'},ST=['لم يبدأ','جارٍ','منتهٍ'];
+var view='home',P={pt:'day',eu:'langs',wt:'all',ws:'-1',wg:'',az:null,zt:'adhkar',qv:'mushaf'},ST=['لم يبدأ','جارٍ','منتهٍ'];
 var NAV=[['home','⌂','الرئيسية'],['planner','◫','المخطط'],['goals','◎','الأهداف'],['journal','✎','اليوميات'],['education','◈','التعليم'],['watch','▷','المشاهدة'],['books','▤','الكتب'],['health','♡','الصحة'],['quran','❖','ذِكر'],['settings','⚙','الإعدادات']];
 var PT=[['day','يوم'],['week','أسبوع'],['month','شهر'],['year','سنة']];
 var EU=[['langs','اللغات'],['study','الدراسة'],['courses','البرامج التعليمية']];
-var WT=[['watch','أفلام'],['series','مسلسلات']];
+var WT=[['all','الكل'],['watch','الأفلام'],['series','المسلسلات']];
 var AZ=[['morning','أذكار الصباح','☀'],['evening','أذكار المساء','☾'],['sleep','قبل النوم','✦']],AZO={};
 var KU='اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',MU='بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ۝\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ۝\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ ۝';
 var AD={morning:[
@@ -718,7 +731,7 @@ if(a=='ql'){P.ql=el.dataset.v;render();return}
 if(a=='qn')return;
 if(a=='qz'){P.ql=null;render();return}
 if(a=='qp'){P.ql=null;var tg=el.dataset.n?{s:+el.dataset.s,n:+el.dataset.n}:null;qGo(el.dataset.p);if(tg){qSel(tg,false);render()}return}
-if(a=='qas'){var L=qAyas().slice(),k=ayaAt(P.qa.s,P.qa.n),E=P.ed,it={s:P.qa.s,n:P.qa.n,p:k<0?qPage():L[k].p,c:E.c,f:E.f,note:E.note.trim()};if(k<0)L.push(it);else L[k]=it;S.qav=L;S.qlast={c:E.c,f:E.f};P.qa=null;save();render();return}
+if(a=='qas'){var AL=qAyas().slice(),k=ayaAt(P.qa.s,P.qa.n),E=P.ed,it={s:P.qa.s,n:P.qa.n,p:k<0?qPage():AL[k].p,c:E.c,f:E.f,note:E.note.trim()};if(k<0)AL.push(it);else AL[k]=it;S.qav=AL;S.qlast={c:E.c,f:E.f};P.qa=null;save();render();return}
 if(a=='qadl'){var M=qAyas().slice(),x=ayaAt(P.qa.s,P.qa.n);if(x>=0)M.splice(x,1);S.qav=M;P.qa=null;save();render();return}
 if(a=='qec'){P.ed.c=el.dataset.v;render();return}
 if(a=='qem'){P.ed.more=!P.ed.more;render();return}
@@ -879,7 +892,7 @@ setInterval(doSync,60000)}
 /* ===== البحث عن الأفلام والمسلسلات ===== */
 var MQ='',MR='',MF=null,MT=null,MN=0,HITS=[];
 var MST=['قائمة الانتظار','قيد المشاهدة','تمت المشاهدة'],MTY={movie:'فيلم',series:'مسلسل',episode:'حلقة'};
-var MFL=[['t','العنوان'],['y','سنة الإصدار'],['rt','المدة أو عدد المواسم'],['g','التصنيف'],['r','تقييم IMDb'],['p','رابط البوستر'],['imdb','معرّف IMDb'],['cast','الممثلون'],['dir','المخرج']];
+var MFL=[['t','العنوان'],['y','سنة الإصدار'],['rt','المدة أو عدد المواسم'],['g','التصنيف'],['r','تقييم IMDb'],['p','رابط البوستر'],['imdb','معرّف IMDb'],['cast','الممثلون'],['dir','المخرج'],['co','البلد']];
 function ok(v){return v&&v!=='N/A'?String(v):''}
 function img(u){return /^https:\/\//.test(u||'')?'<img class="po" loading="lazy" alt="" src="'+esc(u)+'">':'<span class="po">🎬</span>'}
 function link(id){return /^tt\d+$/.test(id||'')?'<a href="https://www.imdb.com/title/'+id+'/" target="_blank" rel="noopener">IMDb ↗</a>':''}
@@ -902,7 +915,45 @@ function score(q,name){var n=norm(name),best=9;if(!n)return 9;[n,n.replace(/^(th
 for(var l=q.length-1;l<=q.length+1;l++){if(l<1)continue;var d=lev(q,w.slice(0,l));if(d<best)best=d}});return best}
 function local(q){q=norm(q);if(!q)return[];var max=q.length<3?0:q.length<6?1:2;
 return POP.map(function(p){return{t:p[0],ar:p[1],d:Math.min(score(q,p[0]),score(q,p[1]))}}).filter(function(x){return x.d<=max}).sort(function(a,b){return a.d-b.d}).slice(0,5).map(function(x){return{local:1,t:x.t,ar:x.ar}})}
-function hits(a){HITS=a;return a.map(function(x,i){return '<button class="hit" data-m="pick" data-i="'+i+'">'+img(x.p)+'<span><b>'+esc(x.local&&LANG=='ar'?x.ar+' ('+x.t+')':x.t)+'</b><small>'+(x.local?tt('اقتراح'):esc(x.y)+', '+tt(MTY[x.type]))+(x.r?', TMDB '+x.r.toFixed(1):'')+'</small></span></button>'}).join('')}
+var WO='rel',WK='all',INF={},ET=null;
+function items(){return['watch','series'].reduce(function(o,k){return o.concat(L('lib:'+k).map(function(x,i){return{k:k,i:i,x:x}}))},[])}
+function ikey(x){return LANG+':'+(x.tm?x.mt+x.tm:x.id)}
+function saved(x){var id=x.imdb||(x.d&&x.d.imdb)||x.id,ns=[norm(x.t),x.ar?norm(x.ar):''],y=String(x.y||'').slice(0,4);
+var all=items(),f=all.filter(function(o){return id&&o.x.imdb===id})[0];
+return f||all.filter(function(o){var s=o.x;return !(id&&s.imdb)&&ns.indexOf(norm(s.t))>=0&&(!x.type||(x.type=='movie')==(o.k=='watch'))&&(!y||!s.y||String(s.y).slice(0,4)==y)})[0]}
+function cname(c){try{return new Intl.DisplayNames([LANG],{type:'region'}).of(c.iso_3166_1||c)}catch(e){return c.name||c}}
+function countries(d){var c=d.production_countries&&d.production_countries.length?d.production_countries:d.origin_country||[];return c.slice(0,3).map(cname).join('، ')}
+async function info(x){if(x.local)return{};var k=ikey(x);if(INF[k])return x.d=INF[k];
+try{if(x.tm){var d=await tmdb(x.mt+'/'+x.tm,'&append_to_response=external_ids');x.d={co:countries(d),g:(d.genres||[]).map(function(g){return g.name}).join(', '),plot:d.overview||'',imdb:(d.external_ids||{}).imdb_id||''}}
+else{var o=await omdb('i='+x.id);x.d={co:ok(o.Country),g:ok(o.Genre),plot:ok(o.Plot),imdb:x.id}}
+INF[k]=x.d}catch(e){x.d={}}return x.d}
+function enrich(){clearTimeout(ET);var a=HITS,n=MN,need=a.filter(function(x){return!x.local&&!x.d});if(!need.length)return;
+need.forEach(function(x){if(INF[ikey(x)])x.d=INF[ikey(x)]});
+ET=setTimeout(async function(){if(n!==MN)return;await Promise.all(need.map(info));if(n===MN&&a===HITS)show(hits(a))},500)}
+function quick(src,i,x){var s=x?+x.s||0:-1,o='';if(!x)o='<option value="" selected>'+tt('＋ أضف إلى…')+'</option>';
+MST.forEach(function(v,n){o+='<option value="'+n+'"'+(s==n?' selected':'')+'>'+tt(v)+'</option>'});
+var r='<option value="0">'+tt('تقييمي')+'</option>';for(var n=10;n;n--)r+='<option value="'+n+'"'+(x&&+x.mr==n?' selected':'')+'>★ '+n+'/10</option>';
+var d=' data-src="'+src+'" data-i="'+i+'"';
+return '<div class="wq"><select data-q="s"'+d+' aria-label="'+tt('الحالة')+'">'+o+'</select><select data-q="mr"'+d+' aria-label="'+tt('تقييمي')+'">'+r+'</select><button type="button" class="st'+(x&&x.fv?' on':'')+'" data-fv="1"'+d+' aria-pressed="'+!!(x&&x.fv)+'" aria-label="'+tt('مفضّل')+'">'+(x&&x.fv?'♥':'♡')+'</button></div>'}
+function tags(k,x){return '<i class="wtag">'+tt(k=='watch'?'فيلم':'مسلسل')+'</i>'+(x?'<i class="wtag">'+tt(MST[x.s||0])+(x.mr?' · ★ '+x.mr+'/10':'')+(x.fv?' · ♥':'')+'</i>':'')}
+function hits(a){HITS=a;enrich();
+var v=a.map(function(x,i){return{x:x,i:i}}).filter(function(o){return WK=='all'||(o.x.type&&(o.x.type=='movie')==(WK=='movie'))});
+var co=function(o){return(o.x.d&&o.x.d.co)||''},name=function(o){return String(LANG=='ar'&&o.x.ar||o.x.t)};
+if(WO=='date')v.sort(function(p,q){return(parseInt(q.x.y)||0)-(parseInt(p.x.y)||0)});
+if(WO=='az')v.sort(function(p,q){return name(p).localeCompare(name(q),LANG)});
+if(WO=='co')v.sort(function(p,q){return(!co(p))-(!co(q))||co(p).localeCompare(co(q),LANG)});
+function sel(id,cur,o){return '<select id="'+id+'">'+o.map(function(p){return '<option value="'+p[0]+'"'+(cur==p[0]?' selected':'')+'>'+tt(p[1])+'</option>'}).join('')+'</select>'}
+return '<div class="wbar">'+sel('wo',WO,[['rel','الأقرب'],['date','التاريخ'],['az','أبجدياً'],['co','البلد']])+sel('wk',WK,[['all','الكل'],['movie','فيلم'],['series','مسلسل']])+'</div>'+v.map(function(o){var x=o.x,d=x.d||{},sv=saved(x),s=sv&&sv.x;
+return '<div class="rc"><button class="hit" data-m="pick" data-i="'+o.i+'">'+img(x.p)+'<span><b>'+esc(x.local&&LANG=='ar'?x.ar+' ('+x.t+')':x.t)+'</b><small>'+(x.local?tt('اقتراح'):esc([x.y,d.co,d.g].filter(Boolean).join(' · '))+(x.r?' · TMDB '+x.r.toFixed(1):''))+'</small>'+(d.plot?'<small class="clip">'+esc(d.plot)+'</small>':'')+(x.type?tags(x.type=='movie'?'watch':'series'):'')+(s?'<i class="wtag">✓ '+tt('مسجّل مسبقاً')+': '+tt(MST[s.s||0])+(s.mr?' · ★ '+s.mr+'/10':'')+(s.fv?' · ♥':'')+'</i>':'')+'</span></button>'+(x.local?'':quick('h',o.i,s))+'</div>'}).join('')}
+async function setQ(el,key){var src=el.dataset.src,i=+el.dataset.i,val=key=='fv'?0:el.value,x;if(val==='')return;
+if(src=='h'){var hit=HITS[i],own=OWN,f=saved(hit);
+if(!f){await info(hit);if(own!==OWN)return;f=saved(hit)}
+if(f)x=f.x;else{var d=hit.d||{};x={t:hit.t,y:hit.y,type:hit.type,p:hit.p,imdb:d.imdb||hit.id||'',co:d.co||'',g:d.g||'',plot:d.plot||'',s:0,notes:''};L('lib:'+(hit.type=='movie'?'watch':'series')).push(x)}}
+else x=L('lib:'+src)[i];
+if(!x)return;if(key=='fv')x.fv=x.fv?0:1;else x[key]=+val;
+save();if(MR&&HITS.length)MR=hits(HITS);render()}
+document.addEventListener('change',function(e){var t=e.target;if(t.dataset.q)setQ(t,t.dataset.q);else if(t.id=='wo'||t.id=='wk'){if(t.id=='wo')WO=t.value;else WK=t.value;show(hits(HITS))}});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-fv]');if(b)setQ(b,'fv')});
 async function search(){var q=MQ.trim(),n=MN,a=[],err='';if(!q)return;
 var order=/[^\x00-\x7F]/.test(q)?[findTmdb,findOmdb]:[findOmdb,findTmdb],loc=local(q);
 var tries=[q];if(q.length>3)tries.push(q.slice(0,-1),q.slice(0,-2));if(q.indexOf(' ')>0)tries.push(q.split(' ')[0]);
@@ -917,33 +968,57 @@ var f={t:x.t,y:x.y,type:x.type,p:x.p,imdb:x.id||''},warn='';msg('جارٍ جلب
 try{if(x.tm){var d=await tmdb(x.mt+'/'+x.tm,'&append_to_response=external_ids,credits');
 f.imdb=(d.external_ids||{}).imdb_id||'';f.plot=d.overview||'';f.g=(d.genres||[]).map(function(g){return g.name}).join(', ');
 f.rt=x.mt=='tv'?(d.number_of_seasons||'')+' '+tt('مواسم'):d.runtime?d.runtime+' '+tt('دقيقة'):'';
-var c=d.credits||{};f.cast=(c.cast||[]).slice(0,4).map(function(p){return p.name}).join(', ');
+f.co=countries(d);var c=d.credits||{};f.cast=(c.cast||[]).slice(0,4).map(function(p){return p.name}).join(', ');
 f.dir=(c.crew||[]).filter(function(p){return p.job=='Director'}).map(function(p){return p.name}).join(', ')}}catch(e){warn=e.message}
 try{if(OMDB_API_KEY&&f.imdb){var o=await omdb('plot=full&i='+f.imdb);if(o.Response!=='False'){
-f.r=ok(o.imdbRating);f.y=f.y||ok(o.Year);f.p=f.p||ok(o.Poster);f.plot=f.plot||ok(o.Plot);f.g=f.g||ok(o.Genre);
+f.r=ok(o.imdbRating);f.co=f.co||ok(o.Country);f.y=f.y||ok(o.Year);f.p=f.p||ok(o.Poster);f.plot=f.plot||ok(o.Plot);f.g=f.g||ok(o.Genre);
 f.rt=f.rt||(ok(o.totalSeasons)?o.totalSeasons+' '+tt('مواسم'):ok(o.Runtime));f.cast=f.cast||ok(o.Actors);f.dir=f.dir||ok(o.Director)}}}catch(e){warn=e.message}
 if(n!==MN)return;
-var old=f.imdb&&L('lib:watch').concat(L('lib:series')).filter(function(i){return i.imdb===f.imdb})[0];
-MF=Object.assign({s:0,notes:''},f,old?{s:old.s,notes:old.notes,ref:old}:{});MQ='';MR='';render();
+var old=(saved(f)||{}).x;
+MF=Object.assign({s:0,notes:''},f,old?{s:old.s,notes:old.notes,fv:old.fv,mr:old.mr,ref:old}:{});MQ='';MR='';render();
 if(warn)msg('تعذّر جلب بعض التفاصيل:',warn);document.getElementById('mf').scrollIntoView()}
 function form(){var f=MF;function inp(k,l){return '<label>'+tt(l)+'</label><input data-f="'+k+'" value="'+esc(f[k]||'')+'">'}
 function sel(k,o){return '<select data-f="'+k+'">'+o.map(function(v){return '<option value="'+v[0]+'"'+(String(f[k]||0)==v[0]?' selected':'')+'>'+tt(v[1])+'</option>'}).join('')+'</select>'}
 return '<div class="c" id="mf">'+img(f.p)+' '+link(f.imdb)+'<label>'+tt('النوع')+'</label>'+sel('type',Object.entries(MTY))+MFL.map(function(a){return inp(a[0],a[1])}).join('')
 +'<label>'+tt('ملخص القصة')+'</label><textarea data-f="plot" rows="4">'+esc(f.plot||'')+'</textarea><label>'+tt('الحالة')+'</label>'+sel('s',MST.map(function(v,i){return[String(i),v]}))
-+'<label>'+tt('ملاحظاتي')+'</label><textarea data-f="notes" rows="3">'+esc(f.notes||'')+'</textarea><div class="add"><button class="btn" data-m="save">'+tt('حفظ')+'</button><button class="btn g" data-m="cancel">'+tt('إلغاء')+'</button></div></div>'}
-function vWatch(){var k='lib:'+P.wt,h=pills('wt',WT)+'<div class="c"><input id="mq" type="search" autocomplete="off" placeholder="'+tt('ابحث عن فيلم أو مسلسل…')+'" value="'+esc(MQ)+'"><div id="mr">'+MR+'</div><div class="add"><button class="btn g" data-m="new">'+tt('إضافة يدوياً')+'</button></div></div>'+(MF?form():'');
-var a=L(k);return h+a.map(function(x,i){return '<div class="c mv">'+img(x.p)+'<div><b>'+esc(x.t)+'</b><div class="m">'+esc([x.y,x.rt,x.g].filter(Boolean).join(', '))+(x.r?' ⭐ '+esc(x.r):'')+'</div>'+(x.notes?'<div class="m">'+esc(x.notes)+'</div>':'')
-+'<button class="st" data-a="cy" data-k="'+k+'" data-i="'+i+'">'+tt(MST[x.s||0])+'</button> <button class="st" data-m="edit" data-i="'+i+'">✎</button> '+link(x.imdb)+'</div><button class="x" data-a="rm" data-k="'+k+'" data-i="'+i+'">×</button></div>'}).join('')}
++'<label>'+tt('تقييمي')+'</label>'+sel('mr',[['0','—']].concat([1,2,3,4,5,6,7,8,9,10].map(function(n){return[String(n),n+'/10']})))+'<label>'+tt('مفضّل')+'</label>'+sel('fv',[['0','لا'],['1','نعم']])+'<label>'+tt('ملاحظاتي')+'</label><textarea data-f="notes" rows="3">'+esc(f.notes||'')+'</textarea><div class="add"><button class="btn" data-m="save">'+tt('حفظ')+'</button><button class="btn g" data-m="cancel">'+tt('إلغاء')+'</button></div></div>'}
+var GR=[['كوميديا',/comed|كوميد|komedi/i],['إثارة وتشويق',/thrill|suspense|إثارة|اثارة|تشويق|gerilim/i],['غموض',/myster|غموض|gizem/i],['رومانسي',/roman|رومانس|رومنس/i],['عائلي',/famil|kids|عائل|aile/i],['رسوم متحركة',/anima|رسوم|تحريك|انميشن/i],['دراما',/dram|دراما/i],['أكشن',/action|أكشن|اكشن|حركة|aksiyon/i],['خيال علمي',/sci-?fi|science|خيال علمي|bilim/i],['مغامرة',/adventur|مغامر|macera/i],['فانتازيا',/fantas|فانتاز|فنتاز/i],['رعب',/horror|رعب|korku/i],['جريمة',/crime|جريمة|suç/i],['وثائقي',/docu|وثائقي|belgesel/i],['نجاة',/surviv|نجاة/i]];
+function genres(s){var o=[];String(s||'').split(/[,،]/).forEach(function(p){p=p.trim();if(!p)return;var m=GR.filter(function(g){return g[1].test(p)}).map(function(g){return g[0]});(m.length?m:[p]).forEach(function(g){if(o.indexOf(g)<0)o.push(g)})});return o}
+function gsel(list){var n={};list.forEach(function(o){genres(o.x.g).forEach(function(g){n[g]=(n[g]||0)+1})});if(P.wg&&!n[P.wg])n[P.wg]=0;
+return '<select class="wg" id="wg" aria-label="'+tt('نوع الفيلم')+'"><option value="">'+tt('كل الأنواع')+'</option>'+Object.keys(n).sort().map(function(g){return '<option value="'+esc(g)+'"'+(P.wg==g?' selected':'')+'>'+esc(tt(g))+' ('+n[g]+')</option>'}).join('')+'</select>'}
+document.addEventListener('change',function(e){if(e.target.id=='wg'){P.wg=e.target.value;render()}});
+/* قائمتي: [العنوان, السنة, IMDb, الأنواع, البلد, ملاحظتي] */
+var SEED=[["The Invisible Guest", "2016", "tt4857264", "إثارة وتشويق، غموض، جريمة", "إسبانيا", "اثاره وتشويق اروع فلم✨"], ["Liar Liar", "1997", "tt0119528", "كوميديا", "الولايات المتحدة", "كوميدي جيم كيري"], ["Dumb and Dumber", "1994", "tt0109686", "كوميديا", "الولايات المتحدة", "كوميدي جيم كيري"], ["Klaus", "2019", "tt4729430", "رسوم متحركة، عائلي، كوميديا", "إسبانيا", "انميشن مُعبر"], ["Flightplan", "2005", "tt0408790", "إثارة وتشويق، غموض", "الولايات المتحدة", "اثاره رائع جداً"], ["Inception", "2010", "tt1375666", "إثارة وتشويق، خيال علمي، أكشن", "الولايات المتحدة، المملكة المتحدة", "تشويق"], ["The Killing of a Sacred Deer", "2017", "tt5715874", "غموض، دراما، إثارة وتشويق", "أيرلندا، المملكة المتحدة", "غامض غريب سخيف بايخ"], ["Love the Coopers", "2015", "tt2279339", "كوميديا، عائلي", "الولايات المتحدة", "كوميدي عائلي جميل"], ["Searching", "2018", "tt7668870", "غموض، إثارة وتشويق", "الولايات المتحدة", "غموض حماس بجنن"], ["دار الأيتام", "", "", "عائلي", "", "عائلي بيض"], ["Aşk Bu Mu?", "2018", "tt8593538", "رومانسي", "تركيا", "رومنسي بيض"], ["Her Şey Seninle Güzel", "2018", "tt8676044", "رومانسي", "تركيا", "رومنسي بيضض"], ["Ay Lav Yu", "2010", "tt1526284", "كوميديا، رومانسي", "تركيا", "تركي كوميدي"]];SEED=SEED.concat([["The Perfect Storm", "2000", "tt0177971", "دراما، إثارة وتشويق، مغامرة", "الولايات المتحدة", "دراما واثارة"], ["Mean Girls", "2004", "tt0377092", "دراما، كوميديا", "الولايات المتحدة", "دراما"], ["Enola Holmes", "2020", "tt7846844", "مغامرة، غموض", "المملكة المتحدة", "مغامرة"], ["Black Box", "2021", "tt10341034", "غموض، إثارة وتشويق", "فرنسا", "غموض"], ["The Spy Next Door", "2010", "tt1273678", "كوميديا، أكشن", "الولايات المتحدة", "كوميدي اكشن"], ["Nerve", "2016", "tt3531824", "إثارة وتشويق", "الولايات المتحدة", "زفت"], ["Little Women", "2019", "tt3281548", "دراما، رومانسي", "الولايات المتحدة", "كلاسيكي ورائع"], ["Love, Rosie", "2014", "tt1638002", "رومانسي، كوميديا", "المملكة المتحدة", "زفت"], ["Fantasy Island", "2020", "tt0983946", "خيال علمي، فانتازيا، رعب", "الولايات المتحدة", "خيال علمي رائع"], ["Arctic", "2018", "tt6820256", "نجاة، مغامرة، دراما", "أيسلندا", "النجاة"], ["Into the Wild", "2007", "tt0758758", "مغامرة، دراما، غموض", "الولايات المتحدة", "مغامرة، عموض"], ["Cool Kids Don't Cry", "2012", "tt1800372", "دراما، عائلي", "هولندا", "درامي"], ["Honest Thief", "2020", "tt1838556", "أكشن، إثارة وتشويق", "الولايات المتحدة", "اكشن"], ["The Darkness", "2016", "tt1878841", "إثارة وتشويق، رعب", "الولايات المتحدة", "اثارة"], ["Soul", "2020", "tt2948372", "رسوم متحركة، كوميديا، عائلي", "الولايات المتحدة", "انميشن"], ["The Croods: A New Age", "2020", "tt2850386", "رسوم متحركة، كوميديا، عائلي", "الولايات المتحدة", "انميشن"], ["The Social Dilemma", "2020", "tt11464826", "وثائقي، دراما", "الولايات المتحدة", "فيلم وثائقي من اجمل ما شاهدت✨"], ["Incendies", "2010", "tt1255953", "دراما، غموض", "كندا", "درامي صادم زفت"], ["The Number 23", "2007", "tt0481369", "غموض، إثارة وتشويق", "الولايات المتحدة", "غموض اروع فيلم✨"], ["The Maze Runner", "2014", "tt1790864", "أكشن، خيال علمي، غموض", "الولايات المتحدة", "اكشن رائع"]]);var SB1=false;
+function seedFind(r){return items().filter(function(o){return(r[2]&&o.x.imdb===r[2])||norm(o.x.t)===norm(r[0])})[0]}
+async function seedDetails(x){try{var j=await tmdb('find/'+x.imdb,'&external_source=imdb_id'),m=(j.movie_results||[])[0];if(m){if(m.poster_path)x.p=x.p||'https://image.tmdb.org/t/p/w342'+m.poster_path;x.plot=x.plot||m.overview||''}}catch(e){SE='TMDB: '+e.message}
+try{var o=await omdb('plot=full&i='+x.imdb);if(o.Response!=='False'){x.p=x.p||ok(o.Poster);x.plot=x.plot||ok(o.Plot);x.r=x.r||ok(o.imdbRating);x.rt=x.rt||ok(o.Runtime);x.dir=x.dir||ok(o.Director);x.cast=x.cast||ok(o.Actors)}}catch(e){SE=(SE?SE+' | ':'')+'OMDb: '+e.message}}
+var SE='';async function seedPoster(x){SE='';if(x.imdb)return seedDetails(x);try{var j=await tmdb('search/movie','&query='+encodeURIComponent(x.t)),m=(j.results||[]).filter(function(r){return norm(r.title)===norm(x.t)||norm(r.original_title)===norm(x.t)})[0];if(m&&m.poster_path)x.p='https://image.tmdb.org/t/p/w342'+m.poster_path}catch(e){}}
+function noPoster(){return items().filter(function(o){return!o.x.p&&o.x.imdb})}
+async function seed(){if(SB1)return;SB1=true;render();var own=OWN;
+SEED.forEach(function(r,n){var f=seedFind(r);if(S.seed2||(n<13&&S.seed1&&!f))return;
+var x={t:r[0],y:r[1],type:'movie',imdb:r[2],g:r[3],co:r[4],notes:r[5],s:2};
+if(!f){L('lib:watch').push(x);return}var o=f.x;o.s=2;Object.keys(x).forEach(function(k){if(k!='s'&&!o[k]&&x[k])o[k]=x[k]})});
+S.seed1=S.seed2=1;save();render();
+var need=items().filter(function(o){return!o.x.p});
+for(var i=0;i<need.length&&own===OWN;i+=5){await Promise.all(need.slice(i,i+5).map(function(o){return seedPoster(o.x)}));if(own===OWN){save();render()}}
+SB1=false;var left=noPoster().length;SM=left?tt('بوسترات لم تُجلب')+': '+left+(SE?' — '+SE:''):'';render()}
+document.addEventListener('click',function(e){if(e.target.closest('[data-seed]'))seed()});
+var SM='';function seedCard(){if(S.seed2&&!noPoster().length&&!SB1)return'';return '<div class="c"><button class="btn" data-seed="1"'+(SB1?' disabled':'')+'>'+(SB1?tt('جارٍ الإضافة…'):S.seed2?tt('تحديث البوسترات'):tt('＋ أضف أفلامي الـ33 مع البوسترات'))+'</button>'+(SM&&!SB1?'<div class="m" dir="auto">'+esc(SM)+'</div>':'')+'</div>'}
+function vWatch(){var h=pills('wt',WT)+'<div class="c"><input id="mq" type="search" autocomplete="off" placeholder="'+tt('ابحث عن فيلم أو مسلسل…')+'" value="'+esc(MQ)+'"><div id="mr">'+MR+'</div><div class="add"><button class="btn g" data-m="new">'+tt('إضافة يدوياً')+'</button></div></div>'+(MF?form():'')+seedCard()+pills('ws',[['-1','كل الحالات'],['0',MST[0]],['1',MST[1]],['2',MST[2]],['fv','♥ المفضّلة']]);
+var b=items().filter(function(o){return P.wt=='all'||o.k==P.wt});h+=gsel(b);var a=b.filter(function(o){return(!P.wg||genres(o.x.g).indexOf(P.wg)>=0)&&(P.ws=='-1'||(P.ws=='fv'?o.x.fv:(o.x.s||0)==P.ws))});
+return h+(a.length?'':'<div class="m">'+tt('لا توجد أعمال هنا بعد.')+'</div>')+a.map(function(o){var x=o.x,d=' data-k="lib:'+o.k+'" data-i="'+o.i+'"';
+return '<div class="c mv">'+img(x.p)+'<div><b>'+esc(x.t)+'</b><div class="m">'+esc([x.y,x.co,x.rt,x.g].filter(Boolean).join(' · '))+(x.r?' ⭐ '+esc(x.r):'')+'</div>'+tags(o.k,x)+(x.plot?'<div class="m clip">'+esc(x.plot)+'</div>':'')+(x.notes?'<div class="m">✎ '+esc(x.notes)+'</div>':'')
++quick(o.k,o.i,x)+'<button class="st" data-m="edit"'+d+'>✎</button> '+link(x.imdb)+'</div><button class="x" data-a="rm"'+d+'>×</button></div>'}).join('')}
 document.addEventListener('input',function(e){var t=e.target;if(t.id=='mq'){MQ=t.value;MN++;clearTimeout(MT);var l=local(MQ);show(l.length?hits(l):'');if(MQ.trim())MT=setTimeout(search,300)}else if(MF&&t.dataset.f)MF[t.dataset.f]=t.value});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;var m=b.dataset.m,i=+b.dataset.i;
 if(m=='pick'){pick(HITS[i]);return}
 if(m=='new')MF={t:MQ,type:P.wt=='series'?'series':'movie',s:0};
-else if(m=='edit'){var x=L('lib:'+P.wt)[i];MF=Object.assign({type:P.wt=='series'?'series':'movie'},x,{ref:x})}
+else if(m=='edit'){var k=b.dataset.k,x=L(k)[i];MF=Object.assign({type:k=='lib:series'?'series':'movie'},x,{ref:x})}
 else if(m=='cancel')MF=null;
-else if(m=='save'){if(!(MF.t||'').trim())return;var it=Object.assign({},MF),ref=it.ref;delete it.ref;it.s=+it.s||0;
+else if(m=='save'){if(!(MF.t||'').trim())return;var it=Object.assign({},MF),ref=it.ref;delete it.ref;it.s=+it.s||0;it.mr=+it.mr||0;it.fv=+it.fv||0;
 var key=it.type=='movie'?'lib:watch':'lib:series',done=false;
 ['lib:watch','lib:series'].forEach(function(k){var j=L(k).indexOf(ref);if(j<0)return;if(k==key){L(k)[j]=it;done=true}else L(k).splice(j,1)});
-if(!done)L(key).push(it);P.wt=key.slice(4);MF=null;save()}
+if(!done)L(key).push(it);if(P.wt!='all')P.wt=key.slice(4);MF=null;save();if(MR&&HITS.length)MR=hits(HITS)}
 render()});
 /* ===== قسم الصحة ===== */
 var HD=[['x1','شرب الماء صباحاً'],['x2','المشي 30 دقيقة'],['x3','النوم المبكر'],['x4','أكل الخضار والفواكه']];
