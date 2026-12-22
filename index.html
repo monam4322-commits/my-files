@@ -384,6 +384,7 @@ Object.assign(I18N.en,{"كوميديا": "Comedy", "إثارة وتشويق": "T
 Object.assign(I18N.en,{"وثائقي": "Documentary", "نجاة": "Survival", "تحديث البوسترات": "Refresh posters", "＋ أضف أفلامي الـ33 مع البوسترات": "＋ Add my 33 films with posters"});if(I18N.tr)Object.assign(I18N.tr,{"وثائقي": "Belgesel", "نجاة": "Hayatta kalma", "تحديث البوسترات": "Posterleri yenile", "＋ أضف أفلامي الـ33 مع البوسترات": "＋ 33 filmimi posterleriyle ekle"});
 I18N.en['بوسترات لم تُجلب']='Posters not fetched';if(I18N.tr)I18N.tr['بوسترات لم تُجلب']='Alınamayan poster';
 I18N.en['في مكتبتك']='In your library';I18N.en['＋ أضف الأفلام الناقصة']='＋ Add missing films';if(I18N.tr){I18N.tr['في مكتبتك']='Kitaplığında';I18N.tr['＋ أضف الأفلام الناقصة']='＋ Eksik filmleri ekle'}
+I18N.en['المجموع']='Total';I18N.en['نسخة']='Version';if(I18N.tr){I18N.tr['المجموع']='Toplam';I18N.tr['نسخة']='Sürüm'}
 var LANG='ar';try{LANG=localStorage.getItem('compass-lang')||'ar'}catch(e){}
 var AVK='compass-avatar';
 function avGet(){try{return localStorage.getItem(AVK)}catch(e){return null}}
@@ -1010,8 +1011,13 @@ var need=items().filter(function(o){return!o.x.p});
 for(var i=0;i<need.length&&own===OWN;i+=5){await Promise.all(need.slice(i,i+5).map(function(o){return seedPoster(o.x)}));if(own===OWN){save();render()}}
 SB1=false;var left=noPoster().length;SM=left?tt('بوسترات لم تُجلب')+': '+left+(SE?' — '+SE:''):'';render()}
 document.addEventListener('click',function(e){if(e.target.closest('[data-seed]'))seed()});
-var SM='';function seedCard(){var miss=SEED.filter(function(r){return!seedFind(r)}).length;if(!miss&&!noPoster().length&&!SB1)return'';return '<div class="c"><button class="btn" data-seed="1"'+(SB1?' disabled':'')+'>'+(SB1?tt('جارٍ الإضافة…'):miss?tt('＋ أضف الأفلام الناقصة')+' ('+miss+')':tt('تحديث البوسترات'))+'</button>'+(SM&&!SB1?'<div class="m" dir="auto">'+esc(SM)+'</div>':'')+'</div>'}
-function vWatch(){var h=pills('wt',WT)+'<div class="c"><input id="mq" type="search" autocomplete="off" placeholder="'+tt('ابحث عن فيلم أو مسلسل…')+'" value="'+esc(MQ)+'"><div id="mr">'+MR+'</div><div class="add"><button class="btn g" data-m="new">'+tt('إضافة يدوياً')+'</button></div></div>'+(MF?form():'')+seedCard()+pills('ws',[['-1','كل الحالات'],['0',MST[0]],['1',MST[1]],['2',MST[2]],['fv','♥ المفضّلة']]);
+var SM='';function countLine(){var m=L('lib:watch'),s=L('lib:series'),seen=m.concat(s).filter(function(x){return x.s==2}).length;
+return '<div class="c wcount"><b>'+tt('المجموع')+': '+(m.length+s.length)+'</b><div class="m">'+tt('الأفلام')+': '+m.length+' · '+tt('المسلسلات')+': '+s.length+' · '+tt('تمت المشاهدة')+': '+seen+'</div><small class="m">'+tt('نسخة')+' 6</small></div>'}
+/* أي نقرة خارج بطاقة البحث تغلقه */
+document.addEventListener('click',function(e){if(view!='watch'||!(MQ||MR))return;var q=document.getElementById('mq');if(!q||q.parentNode.contains(e.target))return;
+MQ='';MR='';MN++;HITS=[];clearTimeout(MT);clearTimeout(ET);q.value='';q.blur();var r=document.getElementById('mr');if(r)r.innerHTML=''},true);
+function seedCard(){var miss=SEED.filter(function(r){return!seedFind(r)}).length;if(!miss&&!noPoster().length&&!SB1)return'';return '<div class="c"><button class="btn" data-seed="1"'+(SB1?' disabled':'')+'>'+(SB1?tt('جارٍ الإضافة…'):miss?tt('＋ أضف الأفلام الناقصة')+' ('+miss+')':tt('تحديث البوسترات'))+'</button>'+(SM&&!SB1?'<div class="m" dir="auto">'+esc(SM)+'</div>':'')+'</div>'}
+function vWatch(){var h=pills('wt',WT)+'<div class="c"><input id="mq" type="search" autocomplete="off" placeholder="'+tt('ابحث عن فيلم أو مسلسل…')+'" value="'+esc(MQ)+'"><div id="mr">'+MR+'</div><div class="add"><button class="btn g" data-m="new">'+tt('إضافة يدوياً')+'</button></div></div>'+(MF?form():'')+countLine()+seedCard()+pills('ws',[['-1','كل الحالات'],['0',MST[0]],['1',MST[1]],['2',MST[2]],['fv','♥ المفضّلة']]);
 var b=items().filter(function(o){return P.wt=='all'||o.k==P.wt});h+=gsel(b);var a=b.filter(function(o){return(!P.wg||genres(o.x.g).indexOf(P.wg)>=0)&&(P.ws=='-1'||(P.ws=='fv'?o.x.fv:(o.x.s||0)==P.ws))});
 return h+(a.length?'':'<div class="m">'+tt('لا توجد أعمال هنا بعد.')+'</div>')+a.map(function(o){var x=o.x,d=' data-k="lib:'+o.k+'" data-i="'+o.i+'"';
 return '<div class="c mv">'+img(x.p)+'<div><b>'+esc(x.t)+'</b><div class="m">'+esc([x.y,x.co,x.rt,x.g].filter(Boolean).join(' · '))+(x.r?' ⭐ '+esc(x.r):'')+'</div>'+tags(o.k,x)+(x.plot?'<div class="m clip">'+esc(x.plot)+'</div>':'')+(x.notes?'<div class="m">✎ '+esc(x.notes)+'</div>':'')
