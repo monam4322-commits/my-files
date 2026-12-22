@@ -1002,6 +1002,10 @@ Object.assign(I18N.en,{"تسميع الصفحة":"Recite page","ابدأ":"Start
 if(I18N.tr)Object.assign(I18N.tr,{"تسميع الصفحة":"Sayfayı ezberden oku","ابدأ":"Başla","إيقاف مؤقت":"Duraklat","استئناف":"Devam et","إنهاء":"Bitir","إعادة":"Baştan","مجاني بالمتصفح":"Ücretsiz (tarayıcı)","خدمة Quran ASR":"Quran ASR hizmeti","اضغط ابدأ ثم اقرأ":"Başla’ya bas ve oku","أستمع…":"Dinliyorum…","متوقف مؤقتاً":"Duraklatıldı","المتصفح لا يدعم التعرف على الصوت. جرّب Chrome.":"Tarayıcı ses tanımayı desteklemiyor. Chrome’u dene.","تعذّر الوصول إلى المايكروفون.":"Mikrofona erişilemedi.","أضف رابط الخدمة في ASR_ENDPOINT أعلى الكود.":"Kodda ASR_ENDPOINT’yi ayarla.","تعذّر الاتصال بخدمة التعرف.":"Tanıma hizmeti başarısız."});
 var RC={from:0,heard:'',tail:'',ops:[],done:[],open:false,st:'idle',mode:'web',pos:0,page:0,cur:'',msg:'',gen:0,rec:null,stream:null,ac:null,line:null};
 try{RC.mode=localStorage.getItem('compass-rmode')||'web'}catch(e){}
+/* إخفاء الآيات أثناء التسميع: تظهر كل كلمة بعد التعرف على قراءتها */
+RC.hide=true;try{RC.hide=localStorage.getItem('compass-rhide')!=='0'}catch(e){}
+document.head.insertAdjacentHTML('beforeend','<style>#mus-b .rhid{visibility:hidden!important}</style>');
+function rVeil(els){els.forEach(function(x,i){x.classList.toggle('rhid',RC.open&&RC.hide&&i>=Math.max(RC.pos,RC.from))})}
 function rNorm(w){return String(w).replace(/و\u0670/g,'ا').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u06DD\u0660-\u06690-9]/g,'').replace(/[أإآٱاءؤئ]/g,'').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A]/g,'')}
 function rWords(){return[].filter.call(document.querySelectorAll('#mus-b [data-n]'),function(e){return rNorm(e.textContent)})}
 function rSame(a,b){return a===b||(a.length>3&&lev(a,b)<=1)}
@@ -1040,7 +1044,7 @@ RA=new Audio('https://cdn.islamic.network/quran/audio/128/ar.alafasy/'+qGlobal(p
 document.addEventListener('click',function(e){if(!RC.open)return;var w=e.target.closest('#mus-b .rsub,#mus-b .rdel');if(!w)return;e.stopPropagation();e.preventDefault();
 var at=w.dataset.s+':'+w.dataset.n,els=rWords(),i=els.indexOf(w),o=RC.ops.filter(function(o){return o.i===i})[0]||{};rCard(at,o.k||'sub',o.h)},true);
 
-function rMark(scroll){var els=rWords();if(!els.length)return;var e=els[Math.min(RC.pos,els.length-1)],k=e.dataset.s+':'+e.dataset.n;
+function rMark(scroll){var els=rWords();if(!els.length)return;rVeil(els);var e=els[Math.min(RC.pos,els.length-1)],k=e.dataset.s+':'+e.dataset.n;
 [].forEach.call(document.querySelectorAll('#mus-b [data-n]'),function(x){x.classList.toggle('rcur',RC.open&&x.dataset.s+':'+x.dataset.n===k)});
 var ln=e.parentNode;if(RC.open&&scroll&&(ln!==RC.line||k!==RC.cur))e.scrollIntoView({block:'center',behavior:'smooth'});RC.line=ln;RC.cur=k}
 function rLevel(v){var m=gid('rlv');if(m)m.style.transform='scale('+(1+Math.min(1,v)*.9)+')'}
@@ -1063,11 +1067,11 @@ try{var s=await navigator.mediaDevices.getUserMedia({audio:true});if(g!=RC.gen){
 var ac=RC.ac=new AudioContext(),an=ac.createAnalyser(),buf=new Uint8Array(256);an.fftSize=256;ac.createMediaStreamSource(s).connect(an);
 (function meter(){if(g!=RC.gen)return;an.getByteTimeDomainData(buf);var m=0;for(var i=0;i<buf.length;i++)m=Math.max(m,Math.abs(buf[i]-128));rLevel(m/64);if(m>8&&RC.seg){RC.seg.voice=true;RC.seg.loud=Date.now()}requestAnimationFrame(meter)})();
 if(ac.state=='suspended')ac.resume();
-/* المقطع من 8 إلى 20 ثانية ويُقطع عند سكتة القارئ: لا تنشطر الكلمات وتقل الطلبات. المقطع الصامت لا يُرسل */
+/* المقطع من 6 إلى 12 ثانية ويُقطع عند سكتة القارئ: لا تنشطر الكلمات وتقل الطلبات. المقطع الصامت لا يُرسل */
 RC.q=Promise.resolve();(function chunk(){if(g!=RC.gen||RC.ending)return;var mr=RC.mr=new MediaRecorder(s),seg=RC.seg={voice:false,loud:0},t0=Date.now();
 mr.ondataavailable=function(e){if(g==RC.gen&&e.data.size&&(seg.voice||ac.state!='running'))RC.q=RC.q.then(function(){return rSend(e.data,g)})};mr.start();
 var iv=setInterval(function(){if(mr.state=='inactive'||g!=RC.gen){clearInterval(iv);return}var now=Date.now(),age=now-t0;
-if(age>=20000||(age>=8000&&seg.voice&&now-seg.loud>600)){clearInterval(iv);mr.stop();chunk()}},200)})()}catch(e){if(g==RC.gen)rFail(e.name=='NotAllowedError'?'رُفض إذن المايكروفون. فعّله من إعدادات المتصفح.':'تعذّر الوصول إلى المايكروفون.')}}
+if(age>=12000||(age>=6000&&seg.voice&&now-seg.loud>450)){clearInterval(iv);mr.stop();chunk()}},200)})()}catch(e){if(g==RC.gen)rFail(e.name=='NotAllowedError'?'رُفض إذن المايكروفون. فعّله من إعدادات المتصفح.':'تعذّر الوصول إلى المايكروفون.')}}
 /* ينتظر آخر مقطع صوتي قبل الإيقاف */
 async function rStop(state){if(RC.ending)return;var g=RC.gen;RC.st=state;RC.ending=true;var m=RC.mr;
 if(m&&m.state!='inactive'){await new Promise(function(ok){m.onstop=ok;m.stop()});await RC.q}
@@ -1082,12 +1086,13 @@ function rBar(){var b=gid('rbar');if(!RC.open){if(b)b.remove();return}
 if(!b){b=document.createElement('div');b.id='rbar';document.body.appendChild(b)}
 function btn(a,l){return '<button class="sg'+(a=='go'?' on':'')+'" data-r="'+a+'">'+tt(l)+'</button>'}
 b.innerHTML='<div class="rrow"><span id="rlv" class="'+(RC.st=='on'?'live':'')+'">🎙</span><span role="status">'+esc(RC.msg||tt({on:'أستمع…',pause:'متوقف مؤقتاً',idle:'اضغط ابدأ ثم اقرأ',report:'نتيجة التسميع'}[RC.st]))+'</span></div><select id="rmode"><option value="web">'+tt('مجاني بالمتصفح')+'</option><option value="asr"'+(RC.mode=='asr'?' selected':'')+'>'+tt('خدمة Quran ASR')+'</option></select>'+(RC.st=='report'?rReport():RC.st=='idle'?rHist():'')+((RC.st=='on'||RC.st=='pause')?'<button class="rstop" data-r="end">⏹ '+tt('إيقاف التسميع')+'</button>':'')+'<div class="rrow">'
-+(RC.st=='on'?btn('pause','إيقاف مؤقت'):btn('go',RC.st=='pause'?'استئناف':'ابدأ'))+btn('again','إعادة')+btn('close','إغلاق')+'</div>'}
++(RC.st=='on'?btn('pause','إيقاف مؤقت'):btn('go',RC.st=='pause'?'استئناف':'ابدأ'))+btn('again','إعادة')+btn('hide',RC.hide?'إظهار الآيات':'إخفاء الآيات')+btn('close','إغلاق')+'</div>'}
 function rClass(){var m=gid('mus');if(m)m.classList.toggle('rreview',!!RC.rev)}
 function rEnd(){rCardOff();RC.rev=false;rClass();rHalt();RC.open=false;RC.st='idle';rMark(false);rPaintOps([]);rBar()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(!b)return;var a=b.dataset.r;
 if(a=='card'){rCard(b.dataset.at,b.dataset.k,b.dataset.hd);return}
 if(a=='play'){rPlay(b.dataset.at);return}if(a=='x'){rCardOff();return}
+if(a=='hide'){RC.hide=!RC.hide;try{localStorage.setItem('compass-rhide',RC.hide?'1':'0')}catch(x){}rMark(false);rBar();return}
 if(a=='review'){RC.rev=!RC.rev;rClass();rBar();return}
 if(a=='next'){rCardOff();qGo(qPage()+1);RC.done=[];rReset();rPaintOps([]);rStart();return}
 RC.rev=false;rCardOff();rClass();
@@ -1101,6 +1106,7 @@ var rRender=render;render=function(){rRender();if(RC.open&&!document.getElementB
 var RT={"صحيحة":["Correct","Doğru"],"ساقطة":["Skipped","Atlanan"],"مستبدلة":["Substituted","Değişen"],"زيادة":["Extra","Fazla"],"إغلاق":["Close","Kapat"],"نتيجة التسميع":["Recitation result","Okuma sonucu"],"النتيجة تقريبية من التعرف الآلي، وليست تدقيقاً للتجويد.":["Approximate speech recognition result, not a tajweed check.","Yaklaşık ses tanıma sonucu, tecvid denetimi değil."],"رُفض إذن المايكروفون. فعّله من إعدادات المتصفح.":["Microphone permission denied. Enable it in browser settings.","Mikrofon izni reddedildi. Tarayıcı ayarlarından aç."],"لا يوجد مايكروفون متاح.":["No microphone found.","Mikrofon bulunamadı."]};
 Object.keys(RT).forEach(function(k){I18N.en[k]=RT[k][0];if(I18N.tr)I18N.tr[k]=RT[k][1]});
 I18N.en["سجّل الدخول من الإعدادات لاستخدام خدمة التعرف."]='Sign in from Settings to use the recognition service.';I18N.en["بلغت خدمة التعرف حدّها المؤقت. حاول لاحقاً."]='Recognition limit reached. Try again later.';if(I18N.tr){I18N.tr["سجّل الدخول من الإعدادات لاستخدام خدمة التعرف."]='Tanıma hizmeti için Ayarlar’dan giriş yap.';I18N.tr["بلغت خدمة التعرف حدّها المؤقت. حاول لاحقاً."]='Tanıma sınırına ulaşıldı. Sonra tekrar dene.'}
+I18N.en["إظهار الآيات"]='Show ayat';I18N.en["إخفاء الآيات"]='Hide ayat';if(I18N.tr){I18N.tr["إظهار الآيات"]='Ayetleri göster';I18N.tr["إخفاء الآيات"]='Ayetleri gizle'}
 var RT2={"نسبة المطابقة":["Match","Eşleşme"],"عدد المواضع":["Places to review","Hatalı yer"],"مراجعة الأخطاء فقط":["Review mistakes only","Yalnızca hataları gözden geçir"],"الصفحة التالية":["Next page","Sonraki sayfa"],"استمع للآية":["Play ayah","Ayeti dinle"],"الصوت غير متاح الآن.":["Audio is unavailable.","Ses şu anda yok."]};
 Object.keys(RT2).forEach(function(k){I18N.en[k]=RT2[k][0];if(I18N.tr)I18N.tr[k]=RT2[k][1]});
 I18N.en["آخر التسميعات"]='Recent recitations';I18N.en["إيقاف التسميع"]='Stop reciting';if(I18N.tr){I18N.tr["آخر التسميعات"]='Son okumalar';I18N.tr["إيقاف التسميع"]='Okumayı durdur'}
