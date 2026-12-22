@@ -461,6 +461,11 @@ body.cal-full .cal-d .cal-rm{display:inline-block}
 :root[data-theme="loam-inv"] :is(#v>.seg,#v>.wst>.seg)>.sg.on{background:var(--mc-syrah);color:#FCF9F3}
 :root[data-theme="loam-inv"] .cal-t-birthday{background:var(--mc-syrah);color:#FCF9F3;border:1px solid #D9C3A0}
 :root[data-theme="loam-inv"] .cal-t-appt{background:#C5C9B4;color:#1D1E16}
+/* شريط الأذكار المثبّت بلون خلفية الصفحة */
+:root[data-theme="loam"] .az-head{background:var(--mc-olive-branch);color:var(--mc-card-soft)}
+:root[data-theme="loam-inv"] .az-head{background:#ACB297;color:#1D1E16}
+:root[data-theme^="loam"] .az-head :not(button):not(button *){color:inherit}
+:root[data-theme^="loam"] .az-head .sg.on{background:var(--mc-syrah);border-color:var(--mc-card-soft);color:#FCF9F3}
 </style>
 </head>
 <body><div class="bot" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
