@@ -258,7 +258,7 @@ body.qzen .mus-h,body.qzen .mus-nav{display:none}
 .qact{flex-wrap:wrap}
 .qtf{flex-basis:100%;max-height:34vh;overflow-y:auto;font-size:15px;line-height:1.9;border-top:1px solid var(--ac2);padding-top:8px}
 .qtf p{margin:0 0 6px}.qtf small{opacity:.65}
-@media (min-width:700px){#qwrap{max-width:760px}body.qfull .mus,body.qfull .mus-nav{max-width:900px}}
+@media (min-width:700px){#qwrap{max-width:760px}body.qfull .mus,body.qfull .mus-nav{max-width:900px;margin-inline:auto}}
 .qx{border:0;background:var(--band);color:var(--ink);border-radius:8px;width:32px;height:28px;cursor:pointer}
 .mus [data-n].rcur{background:rgba(214,160,40,.38);border-radius:4px;box-shadow:0 0 0 2px rgba(214,160,40,.38)}
 #rbar{position:fixed;inset-inline:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:1000;max-width:420px;margin:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}
@@ -603,6 +603,12 @@ return syCard()+card('🌐 '+tt('اللغة / Language'),'<div class="seg">'+opt
 +card(tt('خط النصوص'),'<div class="seg">'+opt('font','modern',tt('عصري'))+opt('font','classic',tt('كلاسيكي'))+'</div>')
 +card(tt('حجم النص'),'<div class="seg">'+opt('size','0.9',tt('صغير'))+opt('size','1',tt('متوسط'))+opt('size','1.15',tt('كبير'))+'</div>')
 +card(tt('نسخة احتياطية'),'<p class="m">'+tt('بياناتك محفوظة في متصفح هذا الجهاز، وتُزامَن مع حسابك عند تسجيل الدخول. انسخي النص واحفظيه في مكان آمن، ولصقيه هنا لاستعادة بياناتك.')+'</p><textarea id="bk" rows="3"></textarea><div class="add"><button class="btn" data-a="ex">'+tt('تجهيز النسخة')+'</button><button class="btn g" data-a="im">'+tt('استيراد')+'</button></div><div class="m" id="bm"></div>')}
+/* انتقال ناعم عند تبديل الأقسام */
+var LASTV=null;
+function viewAnim(){var key=view+'|'+(view=='quran'?P.zt+'|'+P.qv:''),old=LASTV;LASTV=key;if(old===null||old==key)return false;
+var ids=NAV.map(function(n){return n[0]}),a=ids.indexOf(old.split('|')[0]),b=ids.indexOf(view),d=a==b?0:(b>a?1:-1),el=document.getElementById('v');
+if(el.animate&&!(view=='quran'&&P.qf)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0,transform:'translateX('+(d*(document.documentElement.dir=='ltr'?28:-28))+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});
+return a!=b}
 function render(){var y=window.scrollY,sd=document.querySelector('.side'),sx=sd.scrollLeft,sy=sd.scrollTop,h='';
 if(view=='home')h=vHome();else if(view=='planner')h=vPlanner();else if(view=='goals')h=vGoals();else if(view=='journal')h=vJournal();
 else if(view=='education')h=vLib('eu',EU,{langs:'🌍 '+tt('اللغات'),study:'📖 '+tt('الدراسة'),courses:'🎓 '+tt('البرامج التعليمية'),books:'📚 '+tt('الكتب')});
@@ -613,7 +619,7 @@ else if(view=='quran')h=vZikr();
 else h=vSettings();
 document.getElementById('v').innerHTML=h;qDraw();
 var t='';NAV.forEach(function(x){t+='<button class="'+(view==x[0]?'on':'')+'" data-a="tb" data-t="'+x[0]+'"><span>'+x[1]+'</span><span>'+tt(x[2])+'</span></button>'});
-document.getElementById('nv').innerHTML=t;sd.scrollLeft=sx;sd.scrollTop=sy;window.scrollTo(0,y)}
+document.getElementById('nv').innerHTML=t;sd.scrollLeft=sx;sd.scrollTop=sy;if(viewAnim()){window.scrollTo(0,0);var on=sd.querySelector('.nv button.on');if(on&&innerWidth<=820)sd.scrollTo({left:sx+on.getBoundingClientRect().left+on.offsetWidth/2-innerWidth/2,behavior:'smooth'})}else window.scrollTo(0,y)}
 function addItem(k,lib){var el=document.getElementById('in-'+k),v=el&&el.value.trim();if(!v)return;L(k).push(lib?{t:v,s:0}:{t:v,d:0});save();render();var n2=document.getElementById('in-'+k);if(n2)n2.focus({preventScroll:true})}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,k=el.dataset.k,i=+el.dataset.i;
 if(a=='sy'||a=='su'||a=='si'||a=='so'||a=='sn'||a=='sk'){syAct(a);return}
@@ -982,7 +988,7 @@ document.addEventListener('touchstart',function(e){var t=e.touches[0];SW=!ED&&e.
 document.addEventListener('touchend',function(e){if(!SW)return;var t=e.changedTouches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y,quick=Date.now()-SW.t<600;SW=null;stopLP();
 if(!quick||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)/2)return;
 var ids=NAV.map(function(n){return n[0]}),i=ids.indexOf(view)+(dx<0?-1:1);if(i<0||i>=ids.length)return;
-eat=Date.now()+400;view=ids[i];if(view=='quran'){P.az=null;P.ql=null};render();window.scrollTo(0,0);var on=document.querySelector('.nv button.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})},{passive:true});
+eat=Date.now()+400;view=ids[i];if(view=='quran'){P.az=null;P.ql=null};render();window.scrollTo(0,0);},{passive:true});
 /* الضغط خارج أي نافذة منبثقة يغلقها */
 document.addEventListener('click',function(e){if(e.defaultPrevented)return;var t=e.target;
 if(gid('rcard')&&!t.closest('#rcard'))rCardOff();
