@@ -1029,7 +1029,7 @@ if(a=='qad'){var i=ayaAt(+el.dataset.s,+el.dataset.n),M=qAyas().slice();if(i>=0)
 if(a=='qb'){var bm=qMarks().slice(),pg=qPage(),k=bm.indexOf(pg);if(k<0)bm.push(pg);else bm.splice(k,1);S.qbm=bm;save();render();return}
 if(a=='qd'){S.qbm=qMarks().filter(function(x){return x!=+el.dataset.p});save();render();return}
 if(a=='qc'){P.qc=!P.qc;P.ql=null;render();return}
-if(a=='qst'){var key=el.dataset.k,cur=key=='qz'?qZ():qLH();S.set[key]=Math.round((cur+ +el.dataset.d*.1)*10)/10;S.set[key]=key=='qz'?qZ():qLH();save();render();return}
+if(a=='qst'){var key=el.dataset.k,qv=key=='qz'?qZ():qLH();S.set[key]=Math.round((qv+ +el.dataset.d*.1)*10)/10;S.set[key]=key=='qz'?qZ():qLH();save();render();return}
 if(a=='qzn'){P.qzn=!(P.qf&&P.qzn);if(P.qzn)P.qf=true;P.qc=false;P.qa=null;render();return}
 if(a=='qtf'){qTafsir();return}
 if(a=='qt'){S.set.qbg=el.dataset.v;save();render();return}
@@ -1995,7 +1995,7 @@ function row(e){return '<div class="cal-e" data-ev="'+e.id+'"><time dir="ltr">'+
 function logRow(e,d){var t=TY[e.type]||['•',e.type];
   return '<div class="cal-e"><time dir="ltr">'+t12(hm(e.ts))+'</time><span>'+(e.of?ratio(e):t[0])+'</span><div><b>'+esc(tt(e.title))+'</b><small>'+(e.of?'<span class="cal-count">'+count(e)+'</span> ':'')+esc(tt(t[1]))+(e.meta?' · '+esc(e.meta):'')+'</small></div>'+heart(d+'/'+e.ts+'/'+((S.cal[d]||[]).indexOf(e)),e.fav)+'</div>'}
 function dayTasks(d){return ((S.lists||{})['d:'+d]||[]).map(function(t,i){return '<div class="cal-e"><button type="button" class="cal-tk" data-dt="'+d+'|'+i+'" aria-pressed="'+!!t.d+'">'+(t.d?'✓':'○')+'</button><div><b'+(t.d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(t.t)+'</b></div></div>'}).join('')}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-dt]');if(!b)return;var p=b.dataset.dt.split('|'),t=S.lists['d:'+p[0]][+p[1]];t.d=t.d?0:1;save();refresh()});
+document.addEventListener('click',function(e){var b=e.target.closest('.cal-tk[data-dt]');if(!b)return;var p=b.dataset.dt.split('|'),t=(S.lists['d:'+p[0]]||[])[+p[1]];if(!t)return;t.d=t.d?0:1;save();refresh()});
 function dayRows(d){var names=((S.lists||{})['d:'+d]||[]).map(function(t){return t.t});return dayTasks(d)+on(d).map(row).join('')+logs(d).filter(function(e){return names.indexOf(e.title)<0}).map(function(e){return logRow(e,d)}).join('')||'<div class="m">'+tt('لا يوجد نشاط في هذا اليوم.')+'</div>'}
 function dayTitle(d){return dl(noon(d),{weekday:'long',day:'numeric',month:'long'})}
 function favView(){
