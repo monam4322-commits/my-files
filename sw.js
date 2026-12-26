@@ -1,4 +1,4 @@
-const C='compass-v9';
+const C='compass-v10';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(
   caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
@@ -15,12 +15,12 @@ self.addEventListener('push', function (e) {
   try { d = e.data.json(); } catch (x) {}
   var o = { body: d.body || '', dir: 'rtl', lang: 'ar', silent: false, vibrate: [300, 150, 300], data: { done: d.done || '' } };
   if (d.tag) { o.tag = d.tag; o.renotify = true; }
-  if (d.done) o.actions = [{ action: 'done', title: 'إكمال' }];
+  if (d.done) o.actions = [{ action: 'done', title: 'فتح' }];
   e.waitUntil(self.registration.showNotification(d.title || 'بوصلتي', o));
 });
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
-  var k = e.action === 'done' && e.notification.data ? e.notification.data.done : '';
+  var k = e.notification.data ? e.notification.data.done : '';
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) {
     if (!l.length) return clients.openWindow(k ? './#done-' + k : './');
     if (k) l[0].postMessage({ ntfDone: k });
