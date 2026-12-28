@@ -14,6 +14,9 @@ css.textContent=`#sf{position:fixed;inset:0;z-index:9001;overflow:auto;backgroun
 #sf .m{width:fit-content;max-width:80%;margin:6px 0;padding:10px 14px;border-radius:20px;background:var(--card,#fff);border:1px solid var(--bd,#8883);white-space:pre-wrap;overflow-wrap:anywhere}#sf .m.me{margin-inline-start:auto;background:var(--ac2,#dde0d8)}#sf .m small{color:var(--mut,#777);font-size:.72em}
 #sf #sf-l{min-height:45vh}#sf .w{position:sticky;bottom:0}#sf .w input{margin:4px 0}`;
 document.head.appendChild(css);
+var hero=document.querySelector('header.hero');
+if(hero){var st=document.createElement('style');st.textContent='#sf-top{position:absolute;top:12px;left:12px;z-index:20;display:flex;align-items:center;gap:8px;padding:9px 18px;font:inherit;font-size:.95rem;border-radius:999px;border:1px solid var(--bd,#8884);background:var(--card,#fff);color:var(--ac,#627061);box-shadow:var(--sh,0 4px 12px #0001);cursor:pointer}@media (max-width:600px){#sf-top{padding:7px 11px;top:6px;left:6px}#sf-top span{display:none}}';document.head.appendChild(st);
+var top=document.createElement('button');top.id='sf-top';top.type='button';top.dataset.t='friends';top.setAttribute('aria-label','الأصدقاء والمحادثة');top.innerHTML='❧ <span>الأصدقاء والمحادثة</span>';hero.appendChild(top)}
 if(typeof NAV!=='undefined'){var at=NAV.findIndex(function(x){return x[0]=='letters'});if(at<0)at=NAV.length-2;NAV.splice(at+1,0,['friends','❧','الأصدقاء']);if(typeof render==='function')render()}
 document.addEventListener('click',function(ev){if(ev.target.closest('[data-t="friends"]')){ev.stopPropagation();ev.preventDefault();open()}},true);
 function $(i){return document.getElementById(i)}
