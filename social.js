@@ -199,6 +199,14 @@ async function beat(){
 setInterval(beat,30000);setTimeout(beat,4000);document.addEventListener('visibilitychange',beat);
 /* زر «إنشاء حساب» في الإعدادات يفتح النموذج ذا التأكيد */
 document.addEventListener('click',function(ev){if(ev.target.closest('[data-a="su"]')){ev.stopPropagation();ev.preventDefault();open('join')}},true);
+/* سحب من يسار الشاشة إلى اليمين = رجوع */
+var tx0=null,ty0=0;
+document.addEventListener('touchstart',function(ev){var p=ev.touches[0];tx0=box&&ev.touches.length==1&&p.clientX<innerWidth/3?p.clientX:null;ty0=p.clientY},{passive:true});
+document.addEventListener('touchend',function(ev){if(tx0===null||!box)return;var p=ev.changedTouches[0],dx=p.clientX-tx0,dy=Math.abs(p.clientY-ty0);tx0=null;
+ if(dx>70&&dy<dx/2){var back=box.querySelector('[data-s="toc"]')||box.querySelector('[data-s="x"]');if(back)back.click()}},{passive:true});
+/* إن رُفعت نسخة أحدث يُعاد تحميل التطبيق عند العودة إليه */
+var tag=document.querySelector('script[src*="social.js"]'),mine=tag&&tag.getAttribute('src');
+document.addEventListener('visibilitychange',function(){if(document.hidden||box||!mine)return;fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/\.\/social\.js\?v=\d+/);if(m&&m[0]!==mine)location.reload()}).catch(function(){})});
 if(/[?&]reset=1/.test(location.search)||/type=recovery/.test(location.hash))setTimeout(function(){open('reset')},1500);
 if(location.hash=='#join')setTimeout(function(){open('join')},1500);
 })();
