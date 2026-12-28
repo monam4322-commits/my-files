@@ -1683,7 +1683,7 @@ SO.option('disabled',!ED)}
 document.addEventListener('click',function(e){if(!ED||e.target.tagName!='H2')return;var c=e.target.closest('#v>[data-key]');if(!c)return;var x=prompt(tt('العنوان'),e.target.textContent);if(x!==null){lay().names[c.dataset.key]=x.trim();save();render()}});
 var LT=null;
 document.addEventListener('pointerdown',function(e){LT=e.target;if(!e.target.closest('.main')||e.target.closest('input,textarea,select,#mus,.qsheet,.qact,#rcard,dialog,#ed-bar'))return;LX=e.clientX;LY=e.clientY;stopLP();
-if(ED||view=='calendar'||document.getElementById('mus')||(window.calPick&&calPick(e.target)))return;LP=setTimeout(function(){ED=true;eat=Date.now()+700;if(navigator.vibrate)navigator.vibrate(20);render()},450)});
+if(ED||view=='calendar'||e.target.closest('#cm-root,#cm-layer')||document.getElementById('mus')||(window.calPick&&calPick(e.target)))return;LP=setTimeout(function(){ED=true;eat=Date.now()+700;if(navigator.vibrate)navigator.vibrate(20);render()},450)});
 document.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-LX)+Math.abs(e.clientY-LY)>12){stopLP();EXIT=false}
 });
 ['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,function(){stopLP();if(!EXIT)return;EXIT=false;
@@ -1698,7 +1698,7 @@ setTimeout(function(){if(!ED)return;ED=false;ADD=false;render()},30)},true);
 /* السحب بين الأقسام من أي مكان (والقائمة الجانبية): تبديل فوري دون تحريك الشاشة */
 function swScroller(el){for(;el&&el.nodeType==1&&el!=document.body&&el!=document.documentElement;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true}return false}
 document.addEventListener('touchstart',function(e){var t=e.touches[0],g=e.target;SW=null;
-if(e.touches.length>1||ED||(view=='quran'&&P.qf)||!g.closest||g.closest('#sf,#mus,.qsheet,.qact,#rcard,input[type=range],dialog,.sc-box')||document.body.classList.contains('cal-full')||(g===document.activeElement&&g.matches('input,textarea'))||swScroller(g))return;
+if(e.touches.length>1||ED||(view=='quran'&&P.qf)||!g.closest||g.closest('#sf,#cm-root,#cm-layer,#mus,.qsheet,.qact,#rcard,input[type=range],dialog,.sc-box')||document.body.classList.contains('cal-full')||(g===document.activeElement&&g.matches('input,textarea'))||swScroller(g))return;
 SW={x:t.clientX,y:t.clientY,dx:0,lock:false}},{passive:true});
 document.addEventListener('touchmove',function(e){if(!SW)return;var t=e.touches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;
 if(ED){SW=null;return}
@@ -4873,6 +4873,7 @@ var r=render;render=function(){var enter=view!==last;last=view;r.apply(this,argu
 if(view==='home'){last=view;hold()}
 })();
 </script>
-<script src="./social.js?v=42"></script>
+<script src="./social.js?v=46"></script>
+<script src="./community.js?v=18"></script>
 </body>
 </html>
