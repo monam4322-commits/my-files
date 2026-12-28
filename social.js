@@ -1,6 +1,6 @@
 /* أصدقاء بوصلتي: حساب، بحث، طلبات، محادثة، ملفات، رسائل مستقبلية، اتصال */
 (function(){
-var chat=null,me=null,timer,box,uid;
+var chat=null,me=null,timer,box,uid,mode;
 var css=document.createElement('style');
 css.textContent=`#sf{position:fixed;inset:0;z-index:9001;overflow:auto;background:var(--bg,#eef0e9);color:var(--tx,#333);direction:rtl;font-family:inherit;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 #sf>*{max-width:640px;margin-inline:auto}#sf h2{margin:4px auto 12px;color:var(--ac,#627061);text-align:center}#sf h3{margin:0 0 6px;font-size:1em;color:var(--ac,#627061)}
@@ -14,9 +14,11 @@ css.textContent=`#sf{position:fixed;inset:0;z-index:9001;overflow:auto;backgroun
 #sf .m{width:fit-content;max-width:80%;margin:6px 0;padding:10px 14px;border-radius:20px;background:var(--card,#fff);border:1px solid var(--bd,#8883);white-space:pre-wrap;overflow-wrap:anywhere}#sf .m.me{margin-inline-start:auto;background:var(--ac2,#dde0d8)}#sf .m small{color:var(--mut,#777);font-size:.72em}
 #sf #sf-l{min-height:45vh}#sf .w{position:sticky;bottom:0}#sf .w input{margin:4px 0}`;
 document.head.appendChild(css);
-var hero=document.querySelector('header.hero');
-if(hero){var st=document.createElement('style');st.textContent='#sf-top{position:absolute;top:12px;left:12px;z-index:20;display:flex;align-items:center;gap:8px;padding:9px 18px;font:inherit;font-size:.95rem;border-radius:999px;border:1px solid var(--bd,#8884);background:var(--card,#fff);color:var(--ac,#627061);box-shadow:var(--sh,0 4px 12px #0001);cursor:pointer}@media (max-width:600px){#sf-top{padding:7px 11px;top:6px;left:6px}#sf-top span{display:none}}';document.head.appendChild(st);
-var top=document.createElement('button');top.id='sf-top';top.type='button';top.dataset.t='friends';top.setAttribute('aria-label','الأصدقاء والمحادثة');top.innerHTML='❧ <span>الأصدقاء والمحادثة</span>';hero.appendChild(top)}
+var main=document.querySelector('main.main');
+if(main){var st=document.createElement('style');st.textContent='main.main{position:relative}#sf-top{position:absolute;top:12px;left:12px;z-index:20;display:flex;gap:6px;direction:ltr}#sf-top button{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--bd,#8884);background:var(--card,#fff);color:var(--ac,#627061);cursor:pointer}#sf-top svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';document.head.appendChild(st);
+var top=document.createElement('div');top.id='sf-top';
+top.innerHTML='<button type="button" data-v="all" aria-label="البحث عن أصدقاء" title="البحث عن أصدقاء"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button type="button" data-v="chats" aria-label="المحادثات" title="المحادثات"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>';
+top.onclick=function(ev){var x=ev.target.closest('[data-v]');if(x)open(x.dataset.v)};main.appendChild(top)}
 if(typeof NAV!=='undefined'){var at=NAV.findIndex(function(x){return x[0]=='letters'});if(at<0)at=NAV.length-2;NAV.splice(at+1,0,['friends','❧','الأصدقاء']);if(typeof render==='function')render()}
 document.addEventListener('click',function(ev){if(ev.target.closest('[data-t="friends"]')){ev.stopPropagation();ev.preventDefault();open()}},true);
 function $(i){return document.getElementById(i)}
@@ -25,7 +27,7 @@ function b(a,t,id,p){return'<button'+(p?' class="p"':'')+' data-s="'+a+'" data-i
 function say(t){var m=$('sf-m');if(m)m.textContent=t}
 function ok(r){if(r.error){say('خطأ: '+r.error.message);throw r.error}return r.data}
 function head(t){return '<div>'+b('x','→ رجوع')+'</div>'+'<h2>'+t+'</h2><div id="sf-m" role="status"></div>'}
-function open(){if(!box){box=document.createElement('div');box.id='sf';document.body.appendChild(box);box.onclick=click}chat=null;home()}
+function open(m){mode=m||'all';if(!box){box=document.createElement('div');box.id='sf';document.body.appendChild(box);box.onclick=click}chat=null;home()}
 function close(){clearInterval(timer);if(box)box.remove();box=null;chat=null}
 function auth(){box.innerHTML=head('إنشاء حساب')+'<input id="sf-n" placeholder="اسمك (يظهر في البحث)" maxlength="40"><input id="sf-e" type="email" dir="ltr" placeholder="البريد الإلكتروني"><input id="sf-p" type="password" dir="ltr" autocomplete="new-password" placeholder="كلمة المرور (8 أحرف على الأقل)"><input id="sf-p2" type="password" dir="ltr" autocomplete="new-password" placeholder="تأكيد كلمة المرور">'+b('up','إنشاء الحساب','',1)+'<hr><p>لديك حساب؟</p>'+b('login','تسجيل الدخول من الإعدادات')}
 async function home(){
@@ -41,6 +43,7 @@ async function home(){
   var ok_=x.status=='accepted',inc=!ok_&&x.b==uid;
   return'<div class="r"><span class="a'+(live?' on':'')+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small>'+(ok_?(live?'متصل الآن':'غير متصل'):inc?'يريد مصادقتك':'بانتظار الموافقة')+'</small></span><span>'+(ok_?b('chat','مراسلة',o,1)+b('del','حذف',o):inc?b('acc','قبول',o,1)+b('del','رفض',o):b('del','إلغاء',o))+'</span></div>'}
  function sec(t,l,none){return l.length||none?'<div class="card"><h3>'+t+'</h3>'+(l.map(row).join('')||'<p>'+none+'</p>')+'</div>':''}
+ if(mode=='chats')return box.innerHTML=head('المحادثات')+sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا محادثات بعد. أضيفي صديقاً من أيقونة البحث.');
  box.innerHTML=head('الأصدقاء')+'<div class="card"><input id="sf-q" placeholder="ابحث باسم الشخص">'+b('find','بحث','',1)+b('inv','دعوة صديق')+'<div id="sf-r"></div></div>'
  +sec('طلبات الصداقة',f.filter(function(x){return x.status!='accepted'&&x.b==uid}))
  +sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا أصدقاء بعد. أرسل دعوة أو ابحث بالاسم.')
