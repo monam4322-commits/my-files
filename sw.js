@@ -1,12 +1,22 @@
-const C='compass-v10';
+const C='compass-v11';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(
-  caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+  caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&/^compass-v\d/.test(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+/* افتح من النسخة المحفوظة فورًا، وحدّثها في الخلفية للمرة القادمة */
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
-  if(r.method!=='GET'||u.origin!==location.origin)return;
-  e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res})
-    .catch(()=>caches.match(r).then(m=>m||caches.match('./index.html'))));
+  const lib=u.href.indexOf('https://cdn.jsdelivr.net/npm/sortablejs@')===0;
+  if(r.method!=='GET'||(u.origin!==location.origin&&!lib)||r.cache==='reload')return;
+  /* فحص التحديث: من الشبكة، ونحفظ الصفحة الجديدة قبل إعادة التحميل */
+  if(r.cache==='no-store'){if(/(\/|index\.html)$/.test(u.pathname))e.respondWith(fetch(r).then(async res=>{
+    if(res.ok){const c=await caches.open(C),base=new URL('./',location).href;for(const k of[base,base+'index.html'])await c.put(k,res.clone())}
+    return res}));return}
+  const hit=caches.open(C).then(c=>c.match(r,{ignoreSearch:r.mode==='navigate'}));
+  const net=fetch(r.mode==='navigate'?new Request(r.url,{cache:'no-cache'}):r).then(res=>{
+    if(res.ok){const cp=res.clone();return caches.open(C).then(c=>c.put(r,cp)).catch(()=>{}).then(()=>res)}
+    return res});
+  e.waitUntil(net.catch(()=>{}));
+  e.respondWith(hit.then(m=>m||net.catch(()=>caches.match('./index.html'))));
 });
 
 /* ===== إشعارات بوصلتي ===== */
@@ -18,7 +28,7 @@ self.addEventListener('push', function (e) {
   var o = { body: d.body || '', dir: 'rtl', lang: 'ar', silent: false, vibrate: [300, 150, 300], data: { done: d.done || '' } };
   if (d.tag) { o.tag = d.tag; o.renotify = true; }
   if (d.done) o.actions = [{ action: 'done', title: 'فتح' }];
-  e.waitUntil(Promise.all([self.registration.showNotification(d.title || 'بوصلتي', o), logNtf(d.body || d.title || '')]));
+  e.waitUntil(Promise.all([self.registration.showNotification(d.title || 'بوصلتي', o), logNtf(d.tag && d.tag.indexOf('msg-') === 0 ? d.title + ': ' + d.body : d.body || d.title || '')]));
 });
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
