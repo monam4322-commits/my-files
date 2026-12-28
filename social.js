@@ -24,6 +24,8 @@ top.innerHTML='<button type="button" data-v="all" aria-label="البحث عن أ
 top.onclick=function(ev){var x=ev.target.closest('[data-v]');if(x)open(x.dataset.v)};main.appendChild(top)}
 if(typeof NAV!=='undefined'){var at=NAV.findIndex(function(x){return x[0]=='letters'});if(at<0)at=NAV.length-2;NAV.splice(at+1,0,['friends','❧','الأصدقاء']);if(typeof render==='function')render()}
 document.addEventListener('click',function(ev){if(ev.target.closest('[data-t="friends"]')){ev.stopPropagation();ev.preventDefault();open('join')}},true);
+var RULE='اسم المستخدم من 3 إلى 20: أحرف إنجليزية أو أرقام أو _ أو .';
+function handle(v){v=v.trim().replace(/^@+/,'').toLowerCase();return /^[a-z0-9_.]{3,20}$/.test(v)?v:''}
 function $(i){return document.getElementById(i)}
 function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function b(a,t,id,p){return'<button'+(p?' class="p"':'')+' data-s="'+a+'" data-id="'+(id||'')+'">'+t+'</button>'}
@@ -34,7 +36,7 @@ function open(m){mode=m||'all';if(!box){box=document.createElement('div');box.id
 function close(){clearInterval(timer);if(box)box.remove();box=null;chat=null}
 function newPw(){box.innerHTML='<div>'+b('x','→ رجوع')+'</div><div class="card au"><div class="sf-star">✦</div><h2>كلمة مرور جديدة</h2><input id="sf-p" type="password" dir="ltr" autocomplete="new-password" placeholder="كلمة المرور الجديدة (8 أحرف على الأقل)"><input id="sf-p2" type="password" dir="ltr" autocomplete="new-password" placeholder="تأكيدها">'+b('setpw','حفظ','',1)+'<div id="sf-m" role="status"></div></div>'}
 function auth(up){box.innerHTML='<div>'+b('x','→ رجوع')+'</div><div class="card au"><div class="sf-star">✦</div><h2>بُوصْلَتِي</h2><p>'+(up?'أنشئ حسابك وابدأ رحلتك':'أهلاً بعودتك')+'</p><div class="tb">'+b('t-in','تسجيل الدخول','',!up)+b('t-up','إنشاء حساب','',up)+'</div>'
- +(up?'<input id="sf-n" placeholder="اسمك" maxlength="40" autocomplete="name">':'')
+ +(up?'<input id="sf-n" placeholder="الاسم العام" maxlength="40" autocomplete="name"><input id="sf-u" dir="ltr" placeholder="@username" maxlength="21" autocapitalize="none" autocorrect="off">':'')
  +'<input id="sf-e" type="email" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="username"><input id="sf-p" type="password" dir="ltr" placeholder="كلمة المرور" autocomplete="'+(up?'new':'current')+'-password">'
  +(up?'<input id="sf-p2" type="password" dir="ltr" placeholder="تأكيد كلمة المرور" autocomplete="new-password">':'')
  +b(up?'up':'login',up?'إنشاء الحساب':'دخول','',1)+(up?'':b('forgot','نسيت كلمة المرور؟'))+'<div id="sf-m" role="status"></div></div>'}
@@ -45,19 +47,19 @@ async function home(){
  box.innerHTML=head('الأصدقاء')+'…';uid=CU.id;
  me=ok(await SB.from('profiles').select('*').eq('id',uid).single());
  var f=ok(await SB.from('friends').select('*')),ids=f.map(function(x){return x.a==uid?x.b:x.a});
- var p=ids.length?ok(await SB.from('profiles').select('id,name').in('id',ids)):[];
+ var p=ids.length?ok(await SB.from('profiles').select('id,name,username').in('id',ids)):[];
  var on=ids.length?ok(await SB.from('presence').select('*').in('id',ids)):[];
  if(!box||chat)return;
- function row(x){var o=x.a==uid?x.b:x.a,n=(p.find(function(q){return q.id==o})||{}).name||'',live=on.some(function(q){return q.id==o&&Date.now()-Date.parse(q.last_seen)<75000});
+ function row(x){var o=x.a==uid?x.b:x.a,pr=p.find(function(q){return q.id==o})||{},n=pr.name||'',live=on.some(function(q){return q.id==o&&Date.now()-Date.parse(q.last_seen)<75000});
   var ok_=x.status=='accepted',inc=!ok_&&x.b==uid;
-  return'<div class="r"><span class="a'+(live?' on':'')+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small>'+(ok_?(live?'متصل الآن':'غير متصل'):inc?'يريد مصادقتك':'بانتظار الموافقة')+'</small></span><span>'+(ok_?b('chat','مراسلة',o,1)+b('del','حذف',o):inc?b('acc','قبول',o,1)+b('del','رفض',o):b('del','إلغاء',o))+'</span></div>'}
+  return'<div class="r"><span class="a'+(live?' on':'')+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small dir="ltr">@'+e(pr.username)+'</small><small>'+(ok_?(live?'متصل الآن':'غير متصل'):inc?'يريد مصادقتك':'بانتظار الموافقة')+'</small></span><span>'+(ok_?b('chat','مراسلة',o,1)+b('del','حذف',o):inc?b('acc','قبول',o,1)+b('del','رفض',o):b('del','إلغاء',o))+'</span></div>'}
  function sec(t,l,none){return l.length||none?'<div class="card"><h3>'+t+'</h3>'+(l.map(row).join('')||'<p>'+none+'</p>')+'</div>':''}
  if(mode=='chats')return box.innerHTML=head('المحادثات')+sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا محادثات بعد. أضيفي صديقاً من أيقونة البحث.');
- box.innerHTML=head('الأصدقاء')+'<div class="card"><input id="sf-q" placeholder="ابحث باسم الشخص">'+b('find','بحث','',1)+b('inv','دعوة صديق')+'<div id="sf-r"></div></div>'
+ box.innerHTML=head('الأصدقاء')+'<div class="card"><input id="sf-q" placeholder="ابحث بالاسم أو @username" autocapitalize="none">'+b('find','بحث','',1)+b('inv','دعوة صديق')+'<div id="sf-r"></div></div>'
  +sec('طلبات الصداقة',f.filter(function(x){return x.status!='accepted'&&x.b==uid}))
  +sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا أصدقاء بعد. أرسل دعوة أو ابحث بالاسم.')
  +sec('طلبات أرسلتها',f.filter(function(x){return x.status!='accepted'&&x.a==uid}))
- +'<details class="card"'+(me.name=='مستخدم'?' open':'')+'><summary>إعداداتي</summary><input id="sf-n" value="'+e(me.name)+'" maxlength="40">'+b('name','حفظ اسمي')+b('vis',me.show_online?'اتصالي: ظاهر للأصدقاء':'اتصالي: مخفي')+b('pw','تغيير كلمة المرور')+'</details>'}
+ +'<details class="card"'+(me.name=='مستخدم'?' open':'')+'><summary>إعداداتي</summary><label>الاسم العام<input id="sf-n" value="'+e(me.name)+'" maxlength="40"></label><label>اسم المستخدم<input id="sf-u" dir="ltr" value="@'+e(me.username)+'" maxlength="21" autocapitalize="none" autocorrect="off"></label>'+b('name','حفظ')+b('vis',me.show_online?'اتصالي: ظاهر للأصدقاء':'اتصالي: مخفي')+b('pw','تغيير كلمة المرور')+'</details>'}
 async function load(){
  var o=chat;if(!o||!CU)return;
  var d=ok(await SB.from('messages').select('*').or('and(sender.eq.'+uid+',receiver.eq.'+o+'),and(sender.eq.'+o+',receiver.eq.'+uid+')').order('id',{ascending:false}).limit(100)).reverse();
@@ -83,14 +85,18 @@ async function click(ev){
  if(a=='up'){var n=$('sf-n').value.trim(),em=$('sf-e').value.trim(),p=$('sf-p').value;
   if(!n||!em||p.length<8)return say('أكمل الاسم والبريد، وكلمة المرور 8 أحرف على الأقل.');
   if(p!==$('sf-p2').value)return say('كلمتا المرور غير متطابقتين.');
-  t.disabled=true;var r=await SB.auth.signUp({email:em,password:p,options:{data:{name:n},emailRedirectTo:location.origin+location.pathname}});t.disabled=false;if(r.error)return say(/sending/i.test(r.error.message)?'تعذّر إرسال رسالة التأكيد. حاول لاحقاً.':'تعذّر إنشاء الحساب: '+r.error.message);
+  var un=handle($('sf-u').value);if(!un)return say(RULE);var tk=await SB.rpc('username_taken',{u:un});if(tk.data)return say('اسم المستخدم محجوز، اختر غيره.');
+  t.disabled=true;var r=await SB.auth.signUp({email:em,password:p,options:{data:{name:n,username:un},emailRedirectTo:location.origin+location.pathname}});t.disabled=false;if(r.error)return say(/sending/i.test(r.error.message)?'تعذّر إرسال رسالة التأكيد. حاول لاحقاً.':'تعذّر إنشاء الحساب: '+r.error.message);
   if(r.data.user&&r.data.user.identities&&!r.data.user.identities.length)return say('هذا البريد مسجّل مسبقاً. استخدم «تسجيل الدخول».');
   return say(r.data.session?'تم إنشاء الحساب.':'أرسلنا رسالة تأكيد إلى بريدك. افتحها ثم سجّل الدخول.')}
- if(a=='name'){var v=$('sf-n').value.trim();if(v){ok(await SB.from('profiles').update({name:v}).eq('id',uid));say('تم الحفظ')}return}
+ if(a=='name'){var v=$('sf-n').value.trim(),nu=handle($('sf-u').value);if(!v)return say('اكتب الاسم العام.');if(!nu)return say(RULE);
+  var sv=await SB.from('profiles').update({name:v,username:nu}).eq('id',uid);if(sv.error&&sv.error.code=='23505')return say('اسم المستخدم محجوز.');ok(sv);return say('تم الحفظ')}
  if(a=='vis'){ok(await SB.from('profiles').update({show_online:!me.show_online}).eq('id',uid));await beat();return home()}
  if(a=='inv'){var u=location.origin+location.pathname+'#join';try{await navigator.clipboard.writeText(u);say('نُسخ الرابط')}catch(x){say(u)}return}
- if(a=='find'){var q=$('sf-q').value.trim();if(q.length<2)return say('اكتب حرفين على الأقل');var s=ok(await SB.from('profiles').select('id,name').ilike('name','%'+q.replace(/[%_\\]/g,'\\$&')+'%').neq('id',uid).limit(20));
-  $('sf-r').innerHTML=s.map(function(x){return'<div class="r"><span>'+e(x.name)+'</span>'+b('add','طلب صداقة',x.id)+'</div>'}).join('')||'لا نتائج';return}
+ if(a=='find'){var q=$('sf-q').value.trim(),at=q.charAt(0)=='@';q=q.replace(/^@+/,'');if(q.length<2)return say('اكتب حرفين على الأقل');
+  var like='%'+q.replace(/[%_\\]/g,'\\$&')+'%',seen={},found=[];
+  for(var col of at?['username']:['username','name']){ok(await SB.from('profiles').select('id,name,username').ilike(col,like).neq('id',uid).limit(20)).forEach(function(x){if(!seen[x.id]){seen[x.id]=1;found.push(x)}})}
+  $('sf-r').innerHTML=found.map(function(x){return'<div class="r"><span class="a">'+e(x.name.charAt(0))+'</span><span class="n">'+e(x.name)+'<small dir="ltr">@'+e(x.username)+'</small></span>'+b('add','طلب صداقة',x.id,1)+'</div>'}).join('')||'لا نتائج';return}
  if(a=='add'){var r2=await SB.from('friends').insert({a:uid,b:id});if(r2.error&&r2.error.code=='23505')return say('يوجد طلب أو صداقة بينكما مسبقاً');ok(r2);return home()}
  if(a=='acc'){ok(await SB.from('friends').update({status:'accepted'}).eq('a',id).eq('b',uid));return home()}
  if(a=='del'){ok(await SB.from('friends').delete().or('and(a.eq.'+uid+',b.eq.'+id+'),and(a.eq.'+id+',b.eq.'+uid+')'));return home()}
