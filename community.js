@@ -1,6 +1,6 @@
 /* المجموعات: لوحات على طريقة Trello، تُعرض داخل شاشة #sf نفسها */
 (function(){
-var A,box,bid=null,cid=null,rt=null,t,drag=false,dirty=false,D={boards:null,b:{}};
+var A,box,bid=null,cid=null,rt=null,t,drag=false,dirty=false,q='',fm=false,fl=null,D={boards:null,b:{}};
 var COL=['#627061','#8a6a4f','#4f6d8a','#8a5a6d','#6b5b8a','#3f7d74'],LB=['#d9825f','#e0b44c','#6fa36b','#5b93c4','#9a7bbd','#d27390'];
 var css=document.createElement('style');
 css.textContent=`#sf.cm{touch-action:pan-x pan-y}#sf.cm>*{max-width:720px}
@@ -27,7 +27,21 @@ css.textContent=`#sf.cm{touch-action:pan-x pan-y}#sf.cm>*{max-width:720px}
 #sf .sheet h3{margin:14px 0 4px}#sf .pick button{opacity:.5}#sf .pick button.on{opacity:1;box-shadow:0 0 0 2px var(--ac)}#sf .pick .lb{width:44px;height:28px;background:var(--c)}
 #sf .ck{display:flex;align-items:center;gap:8px}#sf .ck button{margin:0;border:0;background:none;padding:6px}#sf .ck span{flex:1}#sf .ck.done span{text-decoration:line-through;color:var(--mut)}
 #sf .bar{height:6px;border-radius:9px;background:var(--ac2)}#sf .bar i{display:block;height:100%;border-radius:9px;background:var(--ac);transition:width .25s}`;
+css.textContent+=`
+#sf .gr button.app{background:var(--ac);color:var(--on,#fff);text-shadow:none}
+#sf .tools{display:flex;gap:8px;align-items:center;overflow-x:auto;flex:none;padding:0 14px 8px}
+#sf .tools input{flex:1;min-width:130px;margin:0}
+#sf .tools button{flex:none;margin:0;padding:6px 12px}#sf .tools button.on{background:var(--ac);color:var(--on,#fff)}
+#sf .tools .lf{width:30px;height:22px;padding:0;border:2px solid transparent;border-radius:8px;background:var(--c)}#sf .tools .lf.on{background:var(--c);border-color:var(--tx)}
+#sf .prog{display:flex;align-items:center;gap:8px;flex:none;padding:0 16px 8px;font-size:.78em;color:var(--mut)}#sf .prog .bar{flex:1}
+#sf .kc[hidden]{display:none}#sf #cm-tpl{display:block;width:100%;margin:8px 0}`;
 document.head.appendChild(css);
+var TPL={basic:['عام',['للتنفيذ','قيد العمل','تمّ']],study:['دراسة',['المواد','أدرسها الآن','للمراجعة','تمّ']],project:['مشروع',['أفكار','للتنفيذ','قيد العمل','مراجعة','تمّ']],content:['محتوى',['أفكار','بحث','كتابة','تدقيق','مجدول','منشور']]};
+/* المظهر خاص بكل مستخدم على جهازه: '' = ثيم التطبيق، group = لون المجموعة، أو لون مختار */
+function look(id){try{return localStorage.getItem('cm-th-'+id)||''}catch(x){return''}}
+function color(b){var v=look(b.id);return v=='group'?b.color:COL.indexOf(v)>=0?v:'var(--ac)'}
+function filter(){var d=cur();if(!d)return;var u=A.uid(),n=q.trim().toLowerCase();box.querySelectorAll('.kc').forEach(function(k){var c=d.cards.find(function(x){return x.id==k.dataset.id});
+ k.hidden=!!c&&((n&&(c.title+' '+(c.body||'')).toLowerCase().indexOf(n)<0)||(fm&&c.members.indexOf(u)<0)||(fl!==null&&c.labels.indexOf(fl)<0))})}
 var e=function(s){return A.e(s)};
 function $(i){return document.getElementById(i)}
 function say(x){var m=$('sf-m');if(m)m.textContent=x}
@@ -55,21 +69,24 @@ function paint(){
  if(!bid){box.className='cm';box.style.removeProperty('--c');box.innerHTML=boardsHtml()}
  else{var d=cur();box.className='cm bd';
   if(!d){box.innerHTML='<div class="bh">'+btn('home','→','','')+'<h2>…</h2></div><div id="sf-m" role="status"></div>';return}
-  box.style.setProperty('--c',d.b.color);box.innerHTML=boardHtml(d)+(cid?sheet(d):'');sortable()}
+  box.style.setProperty('--c',color(d.b));box.innerHTML=boardHtml(d)+(cid?sheet(d):'');sortable();filter()}
  if(had&&box.querySelector('.sheet'))box.querySelector('.sheet').style.animation='none';
  box.querySelectorAll('[data-sc]').forEach(function(x){var s=sc[x.dataset.sc];if(s){x.scrollLeft=s[0];x.scrollTop=s[1]}})}
 
 function boardsHtml(){var l=D.boards;
  return'<div><button data-s="x">→ رجوع</button></div><h2>المجموعات</h2><div id="sf-m" role="status"></div>'
- +'<div class="card"><input id="cm-n" data-enter="new" maxlength="60" placeholder="اسم المجموعة الجديدة"><div class="dots">'+COL.map(function(c,i){return'<label style="--c:'+c+'"><input type="radio" name="cm-c" value="'+c+'"'+(i?'':' checked')+'><i></i></label>'}).join('')+'</div><div style="text-align:center">'+btn('new','＋ إنشاء مجموعة','','p')+'</div></div>'
- +(!l?'<p>…</p>':l.length?'<div class="gr">'+l.map(function(b){return'<button type="button" data-c="open" data-id="'+b.id+'" style="--c:'+e(b.color)+'">'+e(b.name)+'</button>'}).join('')+'</div>':'<p style="text-align:center;color:var(--mut)">لا مجموعات بعد. أنشئي الأولى.</p>')}
+ +'<div class="card"><input id="cm-n" data-enter="new" maxlength="60" placeholder="اسم المجموعة الجديدة"><div class="dots">'+COL.map(function(c,i){return'<label style="--c:'+c+'"><input type="radio" name="cm-c" value="'+c+'"'+(i?'':' checked')+'><i></i></label>'}).join('')+'</div><div style="text-align:center">'+'<select id="cm-tpl" aria-label="قالب المجموعة">'+Object.keys(TPL).map(function(k){return'<option value="'+k+'">قالب: '+TPL[k][0]+'</option>'}).join('')+'</select>'+btn('new','＋ إنشاء مجموعة','','p')+'</div></div>'
+ +(!l?'<p>…</p>':l.length?'<div class="gr">'+l.map(function(b){return'<button type="button" data-c="open" data-id="'+b.id+'"'+(color(b)=='var(--ac)'?' class="app"':'')+' style="--c:'+e(color(b))+'">'+e(b.name)+'</button>'}).join('')+'</div>':'<p style="text-align:center;color:var(--mut)">لا مجموعات بعد. أنشئي الأولى.</p>')}
 
 function cardHtml(d,c){var done=c.checklist.filter(function(x){return x.d}).length,n=d.com.filter(function(x){return x.card_id==c.id}).length,late=c.due&&c.due<new Date().toLocaleDateString('en-CA');
  return'<div class="kc" data-c="card" data-id="'+c.id+'">'+(c.labels.length?'<div class="lbs">'+c.labels.map(function(i){return'<i style="--c:'+LB[i]+'"></i>'}).join('')+'</div>':'')+e(c.title)
  +'<div class="bg">'+(c.body?'<span>☰</span>':'')+(c.due?'<span class="chip'+(c.done?' ok':late?' late':'')+'">🕒 '+new Date(c.due+'T00:00').toLocaleDateString('ar',{day:'numeric',month:'short'})+'</span>':'')+(c.checklist.length?'<span class="chip'+(done==c.checklist.length?' ok':'')+'">☑ '+done+'/'+c.checklist.length+'</span>':'')+(n?'<span>💬 '+n+'</span>':'')+'<span class="sp"></span><span>'+c.members.filter(function(m){return d.people[m]}).map(function(m){return av(d,m)}).join('')+'</span></div></div>'}
 
 function boardHtml(d){
- return'<div class="bh"><button type="button" data-c="home" data-back>→</button><h2>'+e(d.b.name)+'</h2>'+btn('team',d.members.slice(0,4).map(function(m){return av(d,m)}).join('')+' ＋')+'</div><div id="sf-m" role="status"></div>'
+ var last=d.lists.length?d.lists[d.lists.length-1].id:null,n=d.cards.length,k=d.cards.filter(function(c){return c.done||c.list_id==last}).length,pc=n?Math.round(k/n*100):0;
+ return'<div class="bh"><button type="button" data-c="home" data-back>→</button><h2>'+e(d.b.name)+'</h2>'+btn('team',d.members.slice(0,4).map(function(m){return av(d,m)}).join('')+' ＋')+btn('theme','🎨','')+'</div><div id="sf-m" role="status"></div>'
+ +'<div class="prog"><span>الإنجاز '+k+'/'+n+'</span><div class="bar"><i style="width:'+pc+'%"></i></div><span>'+pc+'%</span></div>'
+ +'<div class="tools" data-hscroll data-sc="tools"><input id="cm-q" type="search" placeholder="بحث…" aria-label="ابحثي في البطاقات" value="'+e(q)+'">'+btn('fm','بطاقاتي','',fm?'on':'')+LB.map(function(col,i){return'<button type="button" aria-label="تصفية بالملصق '+(i+1)+'" class="lf'+(fl===i?' on':'')+'" style="--c:'+col+'" data-c="fl" data-id="'+i+'"></button>'}).join('')+'</div>'
  +'<div class="cols" data-hscroll data-sc="cols">'+d.lists.map(function(l){var cs=d.cards.filter(function(c){return c.list_id==l.id});
   return'<section class="col"><h3><span>'+e(l.name)+' <small>'+cs.length+'</small></span>'+btn('lmenu','⋯',l.id)+'</h3><div class="cl" data-list="'+l.id+'" data-sc="'+l.id+'">'+cs.map(function(c){return cardHtml(d,c)}).join('')+'</div><input id="cm-a'+l.id+'" data-enter="add" data-id="'+l.id+'" maxlength="200" enterkeyhint="done" placeholder="＋ أضيفي بطاقة"></section>'}).join('')
  +'<section class="col"><input id="cm-l" data-enter="list" maxlength="60" enterkeyhint="done" placeholder="＋ قائمة جديدة"></section></div>'}
@@ -78,6 +95,8 @@ function sheet(d){var body,c=card();
  if(cid=='team'){var own=d.b.owner==A.uid();
   body='<h3>الأعضاء</h3>'+d.members.map(function(m){return'<div class="ck">'+av(d,m)+'<span>'+e(who(d,m))+(m==d.b.owner?' · المنشئ':'')+'</span>'+(own&&m!=d.b.owner?btn('kick','✕',m):'')+'</div>'}).join('')
   +(own?'<h3>إضافة من أصدقائي</h3><div id="cm-fr">…</div><h3>اسم المجموعة</h3><input id="cm-bn" data-f="bname" maxlength="60" value="'+e(d.b.name)+'">'+btn('delb','حذف المجموعة'):btn('leave','مغادرة المجموعة'))}
+ else if(cid=='theme'){var v=look(bid);
+  body='<h3>مظهر المجموعة (يظهر لكِ وحدك)</h3><div class="pick">'+[['','ثيم التطبيق'],['group','لون المجموعة']].map(function(x){return btn('look',x[1],x[0],v==x[0]?'on':'')}).join('')+COL.map(function(col,i){return'<button type="button" aria-label="لون '+(i+1)+'" class="lb'+(v==col?' on':'')+'" style="--c:'+col+'" data-c="look" data-id="'+col+'"></button>'}).join('')+'</div>'}
  else if(c){var done=c.checklist.filter(function(x){return x.d}).length;
   body='<input id="cm-t" data-f="title" maxlength="200" value="'+e(c.title)+'"><textarea id="cm-b" data-f="body" maxlength="4000" placeholder="الوصف">'+e(c.body)+'</textarea>'
   +'<h3>القائمة</h3><select id="cm-mv" data-f="list_id">'+d.lists.map(function(l){return'<option value="'+l.id+'"'+(l.id==c.list_id?' selected':'')+'>'+e(l.name)+'</option>'}).join('')+'</select>'
@@ -107,11 +126,15 @@ function blur(){var a=document.activeElement;if(a&&box.contains(a))a.blur()}
 async function patch(v){var c=card();if(!c)return;Object.assign(c,v);paint();ok(await A.SB.from('board_cards').update(v).eq('id',c.id))}
 function next(l){return l.reduce(function(m,x){return Math.max(m,x.pos+1)},0)}
 async function act(a,id,el){var S=A.SB,d=cur(),c=card();
- if(a=='new'){var n=$('cm-n').value.trim();if(!n)return say('اكتبي اسم المجموعة.');var col=box.querySelector('[name="cm-c"]:checked').value;blur();
+ if(a=='new'){var n=$('cm-n').value.trim();if(!n)return say('اكتبي اسم المجموعة.');var col=box.querySelector('[name="cm-c"]:checked').value,tpl=TPL[$('cm-tpl').value][1];blur();
   var b=ok(await S.from('boards').insert({name:n,color:col}).select().single());
-  ok(await S.from('board_lists').insert(['للتنفيذ','قيد العمل','تمّ'].map(function(x,i){return{board_id:b.id,name:x,pos:i}})));
+  ok(await S.from('board_lists').insert(tpl.map(function(x,i){return{board_id:b.id,name:x,pos:i}})));
   D.boards=(D.boards||[]).concat(b);bid=b.id;paint();return loadBoard()}
- if(a=='open'){bid=id;cid=null;paint();return loadBoard()}
+ if(a=='theme'){cid='theme';return paint()}
+ if(a=='look'){try{localStorage.setItem('cm-th-'+bid,id)}catch(x){}return paint()}
+ if(a=='fm'){fm=!fm;return paint()}
+ if(a=='fl'){fl=fl===+id?null:+id;return paint()}
+ if(a=='open'){q='';fm=false;fl=null;bid=id;cid=null;paint();return loadBoard()}
  if(a=='home'){blur();bid=cid=null;paint();return loadBoards()}
  if(a=='close'||a=='shade'){blur();cid=null;return paint()}
  if(a=='card'){cid=id;return paint()}
@@ -141,6 +164,7 @@ function run(a,id,el){act(a,id,el).catch(function(x){console.error(x);say('خط�
 function bind(){if(box._cm)return;box._cm=1;
  box.addEventListener('click',function(ev){var x=ev.target.closest('[data-c]');if(!x||A.mode()!='groups')return;
   if(x.dataset.c=='shade'&&ev.target!==x)return;run(x.dataset.c,x.dataset.id,x)});
+ box.addEventListener('input',function(ev){if(ev.target.id=='cm-q'&&A.mode()=='groups'){q=ev.target.value;filter()}});
  box.addEventListener('keydown',function(ev){var x=ev.target;if(ev.key=='Enter'&&!ev.isComposing&&x.dataset.enter){ev.preventDefault();run(x.dataset.enter,x.dataset.id,x)}});
  box.addEventListener('change',function(ev){var x=ev.target,f=x.dataset.f,v=x.value.trim();if(!f)return;
   if(f=='bname'){if(v)A.SB.from('boards').update({name:v}).eq('id',bid).then(function(r){ok(r);cur().b.name=v});return}
