@@ -12,6 +12,9 @@ css.textContent=`#sf{position:fixed;inset:0;z-index:9001;overflow:auto;backgroun
 #sf .a{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--ac2,#dde0d8);color:var(--ac,#627061);font-weight:600}#sf .a.on:after{content:'';position:absolute;bottom:1px;left:1px;width:11px;height:11px;border-radius:50%;background:#4c9a6a;border:2px solid var(--card,#fff)}
 #sf summary{cursor:pointer;color:var(--ac,#627061)}
 #sf .m{width:fit-content;max-width:80%;margin:6px 0;padding:10px 14px;border-radius:20px;background:var(--card,#fff);border:1px solid var(--bd,#8883);white-space:pre-wrap;overflow-wrap:anywhere}#sf .m.me{margin-inline-start:auto;background:var(--ac2,#dde0d8)}#sf .m small{color:var(--mut,#777);font-size:.72em}
+#sf .au{max-width:380px;margin-top:4vh;text-align:center;padding:28px 24px}#sf .au h2{margin:2px 0}#sf .au p{margin:0 0 16px;color:var(--mut,#777)}#sf .sf-star{color:var(--ac,#627061)}
+#sf .tb{display:flex;background:var(--bg,#eee);border-radius:999px;padding:4px;margin-bottom:12px}#sf .tb button{flex:1;margin:0;border:0;background:none}#sf .tb button.p{background:var(--ac,#627061)}
+#sf .au input{margin:10px 0;text-align:right}#sf .au>button.p{width:100%;margin:10px 0 6px;padding:12px}
 #sf #sf-l{min-height:45vh}#sf .w{position:sticky;bottom:0}#sf .w input{margin:4px 0}`;
 document.head.appendChild(css);
 var main=document.querySelector('main.main');
@@ -20,7 +23,7 @@ var top=document.createElement('div');top.id='sf-top';
 top.innerHTML='<button type="button" data-v="all" aria-label="البحث عن أصدقاء" title="البحث عن أصدقاء"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button type="button" data-v="chats" aria-label="المحادثات" title="المحادثات"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>';
 top.onclick=function(ev){var x=ev.target.closest('[data-v]');if(x)open(x.dataset.v)};main.appendChild(top)}
 if(typeof NAV!=='undefined'){var at=NAV.findIndex(function(x){return x[0]=='letters'});if(at<0)at=NAV.length-2;NAV.splice(at+1,0,['friends','❧','الأصدقاء']);if(typeof render==='function')render()}
-document.addEventListener('click',function(ev){if(ev.target.closest('[data-t="friends"]')){ev.stopPropagation();ev.preventDefault();open()}},true);
+document.addEventListener('click',function(ev){if(ev.target.closest('[data-t="friends"]')){ev.stopPropagation();ev.preventDefault();open('join')}},true);
 function $(i){return document.getElementById(i)}
 function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function b(a,t,id,p){return'<button'+(p?' class="p"':'')+' data-s="'+a+'" data-id="'+(id||'')+'">'+t+'</button>'}
@@ -29,10 +32,16 @@ function ok(r){if(r.error){say('خطأ: '+r.error.message);throw r.error}return 
 function head(t){return '<div>'+b('x','→ رجوع')+'</div>'+'<h2>'+t+'</h2><div id="sf-m" role="status"></div>'}
 function open(m){mode=m||'all';if(!box){box=document.createElement('div');box.id='sf';document.body.appendChild(box);box.onclick=click}chat=null;home()}
 function close(){clearInterval(timer);if(box)box.remove();box=null;chat=null}
-function auth(){box.innerHTML=head('إنشاء حساب')+'<input id="sf-n" placeholder="اسمك (يظهر في البحث)" maxlength="40"><input id="sf-e" type="email" dir="ltr" placeholder="البريد الإلكتروني"><input id="sf-p" type="password" dir="ltr" autocomplete="new-password" placeholder="كلمة المرور (8 أحرف على الأقل)"><input id="sf-p2" type="password" dir="ltr" autocomplete="new-password" placeholder="تأكيد كلمة المرور">'+b('up','إنشاء الحساب','',1)+'<hr><p>لديك حساب؟</p>'+b('login','تسجيل الدخول من الإعدادات')}
+function newPw(){box.innerHTML='<div>'+b('x','→ رجوع')+'</div><div class="card au"><div class="sf-star">✦</div><h2>كلمة مرور جديدة</h2><input id="sf-p" type="password" dir="ltr" autocomplete="new-password" placeholder="كلمة المرور الجديدة (8 أحرف على الأقل)"><input id="sf-p2" type="password" dir="ltr" autocomplete="new-password" placeholder="تأكيدها">'+b('setpw','حفظ','',1)+'<div id="sf-m" role="status"></div></div>'}
+function auth(up){box.innerHTML='<div>'+b('x','→ رجوع')+'</div><div class="card au"><div class="sf-star">✦</div><h2>بُوصْلَتِي</h2><p>'+(up?'أنشئ حسابك وابدأ رحلتك':'أهلاً بعودتك')+'</p><div class="tb">'+b('t-in','تسجيل الدخول','',!up)+b('t-up','إنشاء حساب','',up)+'</div>'
+ +(up?'<input id="sf-n" placeholder="اسمك" maxlength="40" autocomplete="name">':'')
+ +'<input id="sf-e" type="email" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="username"><input id="sf-p" type="password" dir="ltr" placeholder="كلمة المرور" autocomplete="'+(up?'new':'current')+'-password">'
+ +(up?'<input id="sf-p2" type="password" dir="ltr" placeholder="تأكيد كلمة المرور" autocomplete="new-password">':'')
+ +b(up?'up':'login',up?'إنشاء الحساب':'دخول','',1)+(up?'':b('forgot','نسيت كلمة المرور؟'))+'<div id="sf-m" role="status"></div></div>'}
 async function home(){
- if(!SB)return box.innerHTML=head('تعذّر الاتصال');
- if(!CU)return auth();
+ if(typeof SB==='undefined'||!SB)return box.innerHTML=head('تعذّر الاتصال');
+ if(mode=='reset')return newPw();
+ if(!CU)return auth(mode=='join');
  box.innerHTML=head('الأصدقاء')+'…';uid=CU.id;
  me=ok(await SB.from('profiles').select('*').eq('id',uid).single());
  var f=ok(await SB.from('friends').select('*')),ids=f.map(function(x){return x.a==uid?x.b:x.a});
@@ -48,7 +57,7 @@ async function home(){
  +sec('طلبات الصداقة',f.filter(function(x){return x.status!='accepted'&&x.b==uid}))
  +sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا أصدقاء بعد. أرسل دعوة أو ابحث بالاسم.')
  +sec('طلبات أرسلتها',f.filter(function(x){return x.status!='accepted'&&x.a==uid}))
- +'<details class="card"'+(me.name=='مستخدم'?' open':'')+'><summary>إعداداتي</summary><input id="sf-n" value="'+e(me.name)+'" maxlength="40">'+b('name','حفظ اسمي')+b('vis',me.show_online?'اتصالي: ظاهر للأصدقاء':'اتصالي: مخفي')+'</details>'}
+ +'<details class="card"'+(me.name=='مستخدم'?' open':'')+'><summary>إعداداتي</summary><input id="sf-n" value="'+e(me.name)+'" maxlength="40">'+b('name','حفظ اسمي')+b('vis',me.show_online?'اتصالي: ظاهر للأصدقاء':'اتصالي: مخفي')+b('pw','تغيير كلمة المرور')+'</details>'}
 async function load(){
  var o=chat;if(!o||!CU)return;
  var d=ok(await SB.from('messages').select('*').or('and(sender.eq.'+uid+',receiver.eq.'+o+'),and(sender.eq.'+o+',receiver.eq.'+uid+')').order('id',{ascending:false}).limit(100)).reverse();
@@ -58,11 +67,24 @@ async function click(ev){
  var t=ev.target.closest('[data-s]');if(!t)return;var a=t.dataset.s,id=t.dataset.id;
  try{
  if(a=='x'){if(chat){clearInterval(timer);chat=null;return home()}return close()}
- if(a=='login'){close();view='settings';render();return}
+ if(a=='t-in'||a=='t-up'){var em0=$('sf-e').value;auth(a=='t-up');$('sf-e').value=em0;return}
+ if(a=='login'){var le=$('sf-e').value.trim(),lp=$('sf-p').value;if(!le||!lp)return say('أدخل البريد وكلمة المرور.');
+  var lr=await SB.auth.signInWithPassword({email:le,password:lp});
+  if(lr.error)return say(lr.error.code=='invalid_credentials'?'البريد أو كلمة المرور غير صحيحة.':lr.error.code=='email_not_confirmed'?'أكّد بريدك أولاً من الرسالة المرسلة إليك.':'تعذّر الدخول: '+lr.error.message);
+  return setTimeout(home,300)}
+ if(a=='forgot'){var fe=$('sf-e').value.trim();if(!fe)return say('اكتب بريدك في خانة البريد أولاً.');
+  t.disabled=true;var fr=await SB.auth.resetPasswordForEmail(fe,{redirectTo:location.origin+location.pathname+'?reset=1'});t.disabled=false;
+  return say(fr.error?'تعذّر الإرسال، حاول بعد قليل.':'إن كان البريد مسجّلاً فستصلك رسالة لتغيير كلمة المرور.')}
+ if(a=='pw'){mode='reset';return newPw()}
+ if(a=='setpw'){var np=$('sf-p').value;if(np.length<8)return say('8 أحرف على الأقل.');if(np!==$('sf-p2').value)return say('كلمتا المرور غير متطابقتين.');
+  var se=await SB.auth.getSession();if(!se.data.session)return say('انتهت صلاحية الرابط. اطلب رسالة جديدة من «نسيت كلمة المرور».');
+  var ur=await SB.auth.updateUser({password:np});if(ur.error)return say(ur.error.code=='same_password'?'اختر كلمة مختلفة عن السابقة.':'تعذّر الحفظ: '+ur.error.message);
+  history.replaceState(null,'',location.pathname);$('sf-p').value=$('sf-p2').value='';return say('تم تغيير كلمة المرور ✓')}
  if(a=='up'){var n=$('sf-n').value.trim(),em=$('sf-e').value.trim(),p=$('sf-p').value;
   if(!n||!em||p.length<8)return say('أكمل الاسم والبريد، وكلمة المرور 8 أحرف على الأقل.');
   if(p!==$('sf-p2').value)return say('كلمتا المرور غير متطابقتين.');
-  t.disabled=true;var r=await SB.auth.signUp({email:em,password:p,options:{data:{name:n},emailRedirectTo:location.origin+location.pathname}});t.disabled=false;ok(r);
+  t.disabled=true;var r=await SB.auth.signUp({email:em,password:p,options:{data:{name:n},emailRedirectTo:location.origin+location.pathname}});t.disabled=false;if(r.error)return say(/sending/i.test(r.error.message)?'تعذّر إرسال رسالة التأكيد. حاول لاحقاً.':'تعذّر إنشاء الحساب: '+r.error.message);
+  if(r.data.user&&r.data.user.identities&&!r.data.user.identities.length)return say('هذا البريد مسجّل مسبقاً. استخدم «تسجيل الدخول».');
   return say(r.data.session?'تم إنشاء الحساب.':'أرسلنا رسالة تأكيد إلى بريدك. افتحها ثم سجّل الدخول.')}
  if(a=='name'){var v=$('sf-n').value.trim();if(v){ok(await SB.from('profiles').update({name:v}).eq('id',uid));say('تم الحفظ')}return}
  if(a=='vis'){ok(await SB.from('profiles').update({show_online:!me.show_online}).eq('id',uid));await beat();return home()}
@@ -87,6 +109,7 @@ async function beat(){
  await SB.from('presence').upsert({id:CU.id,last_seen:p.data.show_online?new Date().toISOString():null})}
 setInterval(beat,30000);setTimeout(beat,4000);document.addEventListener('visibilitychange',beat);
 /* زر «إنشاء حساب» في الإعدادات يفتح النموذج ذا التأكيد */
-document.addEventListener('click',function(ev){if(ev.target.closest('[data-a="su"]')){ev.stopPropagation();ev.preventDefault();open()}},true);
-if(location.hash=='#join')setTimeout(open,1500);
+document.addEventListener('click',function(ev){if(ev.target.closest('[data-a="su"]')){ev.stopPropagation();ev.preventDefault();open('join')}},true);
+if(/[?&]reset=1/.test(location.search)||/type=recovery/.test(location.hash))setTimeout(function(){open('reset')},1500);
+if(location.hash=='#join')setTimeout(function(){open('join')},1500);
 })();
