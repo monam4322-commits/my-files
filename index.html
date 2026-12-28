@@ -4858,6 +4858,20 @@ if(view=='watch'||view=='books')render();
 html body.wg-edit #v#v>[data-key]:not(.rzing){animation:jig-all .16s ease-in-out infinite alternate!important}
 @keyframes jig-all{from{rotate:-.35deg}to{rotate:.35deg}}
 </style>
-<script src="./social.js?v=17"></script>
+<script>
+/* الرئيسية: تظهر الودجتات بعد استقرار أماكنها */
+(function(){
+var v=document.getElementById('v'),last=null,t=0;if(!v)return;
+function hold(){clearInterval(t);v.style.transition='none';v.style.opacity='0';
+  var prev='',same=0,start=Date.now();
+  t=setInterval(function(){
+    var now=[].map.call(v.children,function(c){return c.offsetTop+':'+c.offsetLeft+':'+c.offsetHeight}).join();
+    same=now===prev?same+1:0;prev=now;var age=Date.now()-start;
+    if((same>=3&&age>350)||age>1800){clearInterval(t);v.style.transition='opacity .18s';v.style.opacity=''}},100)}
+var r=render;render=function(){var enter=view!==last;last=view;r.apply(this,arguments);if(enter){if(view==='home')hold();else{clearInterval(t);v.style.opacity=''}}};
+if(view==='home'){last=view;hold()}
+})();
+</script>
+<script src="./social.js?v=18"></script>
 </body>
 </html>
