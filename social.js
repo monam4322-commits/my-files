@@ -8,7 +8,7 @@ css.textContent=`#sf{position:fixed;inset:0;z-index:9001;overflow:auto;backgroun
 #sf input{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:11px 16px;font:inherit;font-size:16px;border-radius:999px;border:1px solid var(--bd,#8884);background:var(--bg,#fff);color:inherit}
 #sf button{font:inherit;padding:8px 16px;margin:3px;border-radius:999px;border:1px solid var(--bd,#8884);background:var(--ac2,#dde0d8);color:var(--tx,#333)}
 #sf button.p{background:var(--ac,#627061);color:var(--on,#fff)}
-#sf .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd,#8883)}#sf .r:first-of-type{border-top:0}#sf .r .n{flex:1;min-width:110px}#sf .r small{display:block;color:var(--mut,#777)}
+#sf .r{cursor:pointer;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd,#8883)}#sf .r:first-of-type{border-top:0}#sf .r .n{flex:1;min-width:110px}#sf .r small{display:block;color:var(--mut,#777)}
 #sf .a{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--ac2,#dde0d8);color:var(--ac,#627061);font-weight:600}#sf .a.on:after{content:'';position:absolute;bottom:1px;left:1px;width:11px;height:11px;border-radius:50%;background:#4c9a6a;border:2px solid var(--card,#fff)}
 #sf summary{cursor:pointer;color:var(--ac,#627061)}
 #sf .m{width:fit-content;max-width:80%;margin:6px 0;padding:10px 14px;border-radius:20px;background:var(--card,#fff);border:1px solid var(--bd,#8883);white-space:pre-wrap;overflow-wrap:anywhere}#sf .m.me{margin-inline-start:auto;background:var(--ac2,#dde0d8)}#sf .m small{color:var(--mut,#777);font-size:.72em}
@@ -53,11 +53,21 @@ async function sync(){
    if(ch){save();if(typeof ap==='function')ap();render()}}
  }finally{busy=false}}
 setInterval(function(){sync().catch(function(){});card()},1500);
+var vEl=document.getElementById('v');if(vEl)new MutationObserver(function(){card()}).observe(vEl,{childList:true});
+function cardOf(v,k){return v.querySelector('[data-key="'+k+'"]')||(typeof tt==='function'?v.querySelector('[data-key="'+tt(k)+'"]'):null)}
+function arrange(v){
+ var inp=v.querySelector('input[data-sk="tAr"]'),title=inp&&inp.parentNode,font=cardOf(v,'خط النصوص'),size=cardOf(v,'حجم النص');if(!title)return null;
+ var na=title.querySelector('[data-sk="nAr"]');if(na&&na.previousElementSibling)na.previousElementSibling.style.display='none';
+ if(font){var box2=font.querySelector('.fitbox')||font,sel=title.querySelector(':scope>select');
+  if(sel){var lb=sel.previousElementSibling;if(lb)box2.appendChild(lb);box2.appendChild(sel)}
+  if(size&&size.style.display!='none'){var sb=size.querySelector('.fitbox')||size,h=document.createElement('label');h.textContent=typeof tt==='function'?tt('حجم النص'):'حجم النص';box2.appendChild(h);var seg=sb.querySelector('.seg');if(seg){box2.appendChild(seg);size.style.display='none'}else h.remove()}}
+ return title}
 function card(){
- var v=document.getElementById('v');if(!v||typeof view==='undefined'||view!='settings'||!acc||document.getElementById('sf-acc'))return;
- var c=document.createElement('div');c.id='sf-acc';c.className='c';
- c.innerHTML='<b>👤 حسابي</b><label>الاسم العام (يظهر بجانب صورتك)<input id="sf-an" maxlength="40" value="'+e(acc.p.name)+'"></label><label>اسم المستخدم<input id="sf-au" dir="ltr" maxlength="21" autocapitalize="none" value="@'+e(acc.p.username)+'"></label><label>يوم الميلاد<input id="sf-ab" type="date" value="'+e(acc.pi.birth)+'"></label>'+gsel(acc.pi.gender)+'<button type="button" class="st" id="sf-as">حفظ</button> <button type="button" class="st" id="sf-av">'+(acc.p.show_online?'اتصالي: ظاهر':'اتصالي: مخفي')+'</button> <button type="button" class="st" id="sf-ap">تغيير كلمة المرور</button><div id="sf-am" role="status"></div>';
- v.prepend(c);
+ var v=document.getElementById('v');if(!v||typeof view==='undefined'||view!='settings')return;
+ var title=arrange(v);if(!title||!acc||document.getElementById('sf-acc'))return;
+ var c=document.createElement('div');c.id='sf-acc';
+ c.innerHTML='<hr><b>حسابي</b><label>الاسم العام (يظهر بجانب صورتك)<input id="sf-an" maxlength="40" value="'+e(acc.p.name)+'"></label><label>اسم المستخدم<input id="sf-au" dir="ltr" maxlength="21" autocapitalize="none" value="@'+e(acc.p.username)+'"></label><label>يوم الميلاد<input id="sf-ab" type="date" value="'+e(acc.pi.birth)+'"></label>'+gsel(acc.pi.gender)+'<button type="button" class="st" id="sf-as">حفظ</button> <button type="button" class="st" id="sf-av">'+(acc.p.show_online?'اتصالي: ظاهر':'اتصالي: مخفي')+'</button> <button type="button" class="st" id="sf-ap">تغيير كلمة المرور</button><div id="sf-am" role="status"></div>';
+ title.appendChild(c);
  function msg(t){c.querySelector('#sf-am').textContent=t}
  c.querySelector('#sf-ap').onclick=function(){open('reset')};
  c.querySelector('#sf-av').onclick=async function(){var r=await SB.from('profiles').update({show_online:!acc.p.show_online}).eq('id',acc.id);if(r.error)return msg('تعذّر الحفظ');acc.p.show_online=!acc.p.show_online;this.textContent=acc.p.show_online?'اتصالي: ظاهر':'اتصالي: مخفي';beat()};
@@ -127,7 +137,7 @@ async function openChat(){box.className='chat';box.innerHTML=chatHtml(P.n,P.un,P
  myStickers().catch(function(){});await load();clearInterval(timer);timer=setInterval(function(){if(!document.hidden)load().catch(function(){})},2500)}
 function icon(p){return'<svg viewBox="0 0 24 24">'+p+'</svg>'}
 function chatHtml(n,un,live){return'<header>'+b('x','→')+'<button class="who" data-s="info"><span class="a'+(live?' on':'')+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small>'+(live?'متصل الآن':e(un))+'</small></span></button></header><div id="sf-m" role="status"></div><div id="sf-l"></div>'
- +'<div id="sf-st" hidden><label class="add">＋<input id="sf-add" type="file" accept="image/*" hidden></label><span id="sf-my" style="display:contents"></span>'+STK.map(function(x){return b('stk',x,x)}).join('')+'</div><div id="sf-ex" hidden><label>تُفتح الرسالة في<input id="sf-d" type="datetime-local"></label></div><div id="sf-fn"></div>'
+ +'<div id="sf-st" hidden><label class="add">＋<input id="sf-add" type="file" accept="image/*" hidden></label><span id="sf-my" style="display:contents"></span>'+'</div><div id="sf-ex" hidden><label>تُفتح الرسالة في<input id="sf-d" type="datetime-local"></label></div><div id="sf-fn"></div>'
  +'<footer><button data-s="tg" data-id="sf-st" aria-label="ملصقات">'+icon('<circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9v1M15 9v1"/>')+'</button><label aria-label="إرفاق ملف">'+icon('<path d="M8 12l6-6a3 3 0 014 4l-8 8a5 5 0 01-7-7l8-8"/>')+'<input id="sf-f" type="file" hidden></label><button data-s="tg" data-id="sf-ex" aria-label="رسالة للمستقبل">'+icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+'</button><input id="sf-t" placeholder="رسالة…" maxlength="4000" enterkeyhint="send"><button class="p" data-s="send" aria-label="إرسال">'+icon('<path d="M20 4L3 11l7 3 3 7z"/>')+'</button></footer>'}
 async function load(){
  var o=chat;if(!o||!CU)return;
@@ -135,15 +145,17 @@ async function load(){
  for(var m of d)if(m.file&&/\.(png|jpe?g|gif|webp)$/i.test(m.file)&&!urls[m.file]){var su=await SB.storage.from('chat').createSignedUrl(m.file,3600);if(su.data)urls[m.file]=su.data.signedUrl}
  var l=$('sf-l');if(!l||chat!=o)return;var day='';
  var h=d.map(function(m){var dt=new Date(m.created_at),k=dt.toLocaleDateString('ar',{day:'numeric',month:'long'}),sep=k!=day?'<div class="day">'+(day=k)+'</div>':'',st=(m.body||'').indexOf('[s]')==0&&STK.indexOf(m.body.slice(3))>=0;
-  return sep+'<div class="m'+(m.sender==uid?' me':'')+(st||m.fname=='__sticker'?' sk':'')+'">'+(Date.parse(m.open_at)>Date.now()?'<small>⏳ تُفتح '+e(new Date(m.open_at).toLocaleString('ar'))+'</small><br>':'')+(urls[m.file]&&m.fname=='__sticker'?'<button class="got" data-s="keep" data-id="'+e(m.file)+'"><img src="'+e(urls[m.file])+'" alt="ملصق"></button>':urls[m.file]?'<a href="'+e(urls[m.file])+'" target="_blank" rel="noopener"><img src="'+e(urls[m.file])+'" alt="'+e(m.fname)+'"></a>':m.file?b('file','📎 '+e(m.fname),e(m.file)):'')+e(st?m.body.slice(3):m.body)+'<small class="tm">'+dt.toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})+'</small></div>'}).join('')||'<div class="day">ابدئي المحادثة بملصق 🌸</div>';
+  return sep+'<div class="m'+(m.sender==uid?' me':'')+(st||m.fname=='__sticker'?' sk':'')+'">'+(Date.parse(m.open_at)>Date.now()?'<small>⏳ تُفتح '+e(new Date(m.open_at).toLocaleString('ar'))+'</small><br>':'')+(urls[m.file]&&m.fname=='__sticker'?'<button class="got" data-s="keep" data-id="'+e(m.file)+'"><img src="'+e(urls[m.file])+'" alt="ملصق"></button>':urls[m.file]?'<a href="'+e(urls[m.file])+'" target="_blank" rel="noopener"><img src="'+e(urls[m.file])+'" alt="'+e(m.fname)+'"></a>':m.file?b('file','📎 '+e(m.fname),e(m.file)):'')+e(st?m.body.slice(3):m.body)+'<small class="tm">'+dt.toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})+'</small></div>'}).join('')||'<div class="day">ابدئي المحادثة</div>';
  if(l._h!==h){l._h=h;l.innerHTML=h;l.scrollTop=l.scrollHeight}}
 async function send(body,f,asSticker){
  var d=$('sf-d').value,m={receiver:chat,body:body};
  if(f&&f.size>10485760)return say('الحد الأقصى للملف 10 ميغابايت');
  if(f){say('جارٍ الإرسال…');var path=uid+'/'+chat+'/'+Date.now()+'.'+(f.name.split('.').pop().replace(/[^a-z0-9]/gi,'')||'bin');ok(await SB.storage.from('chat').upload(path,f));m.file=path;m.fname=asSticker?'__sticker':f.name}
  if(d)m.open_at=new Date(d).toISOString();ok(await SB.from('messages').insert(m));say('');$('sf-d').value='';$('sf-ex').hidden=true;await load()}
+document.addEventListener('pointerdown',function(ev){if(!box||!$('sf-st')||ev.target.closest('#sf-st,#sf-ex,[data-s="tg"]'))return;$('sf-st').hidden=$('sf-ex').hidden=true});
 async function click(ev){
- var t=ev.target.closest('[data-s]');if(!t)return;var a=t.dataset.s,id=t.dataset.id;
+ var t=ev.target.closest('[data-s]');
+ if(!t){var row=ev.target.closest('.r');t=row&&row.querySelector('[data-s="chat"]')}if(!t)return;var a=t.dataset.s,id=t.dataset.id;
  try{
  if(a=='x'){if(chat){clearInterval(timer);chat=null;return home()}return close()}
  if(a=='t-in'||a=='t-up'){var em0=$('sf-e').value;auth(a=='t-up');$('sf-e').value=em0;return}
