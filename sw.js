@@ -10,13 +10,15 @@ self.addEventListener('fetch',e=>{
 });
 
 /* ===== إشعارات بوصلتي ===== */
+function logNtf(body){return new Promise(function(res){var q=indexedDB.open('sf-ntf',1);q.onupgradeneeded=function(){q.result.createObjectStore('n',{autoIncrement:true})};q.onerror=res;
+  q.onsuccess=function(){var tx=q.result.transaction('n','readwrite');tx.objectStore('n').add({t:Date.now(),body:body});tx.oncomplete=tx.onerror=res}})}
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data.json(); } catch (x) {}
   var o = { body: d.body || '', dir: 'rtl', lang: 'ar', silent: false, vibrate: [300, 150, 300], data: { done: d.done || '' } };
   if (d.tag) { o.tag = d.tag; o.renotify = true; }
   if (d.done) o.actions = [{ action: 'done', title: 'فتح' }];
-  e.waitUntil(self.registration.showNotification(d.title || 'بوصلتي', o));
+  e.waitUntil(Promise.all([self.registration.showNotification(d.title || 'بوصلتي', o), logNtf(d.body || d.title || '')]));
 });
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
