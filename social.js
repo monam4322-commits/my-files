@@ -2,18 +2,29 @@
 (function(){
 var chat=null,me=null,timer,box,uid;
 var css=document.createElement('style');
-css.textContent='#sf-b{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;width:48px;height:48px;border-radius:50%;border:0;font-size:22px;background:#6b5b95;color:#fff}#sf{position:fixed;inset:0;z-index:9001;overflow:auto;background:Canvas;color:CanvasText;color-scheme:light dark;padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));direction:rtl}#sf input{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font-size:16px}#sf button{padding:8px 12px;margin:3px;border-radius:10px}#sf .r{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #8884;padding:6px 0}#sf .g{color:#2a9d5c}#sf .m{padding:8px 12px;margin:6px 0;border-radius:12px;background:#8882;width:fit-content;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}#sf .me{margin-inline-start:auto;background:#6b5b9544}';
+css.textContent=`#sf{position:fixed;inset:0;z-index:9001;overflow:auto;background:var(--bg,#eef0e9);color:var(--tx,#333);direction:rtl;font-family:inherit;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+#sf>*{max-width:640px;margin-inline:auto}#sf h2{margin:4px auto 12px;color:var(--ac,#627061);text-align:center}#sf h3{margin:0 0 6px;font-size:1em;color:var(--ac,#627061)}
+#sf .card{background:var(--card,#fff);border:1px solid var(--bd,#8883);border-radius:24px;padding:16px;margin-bottom:12px}
+#sf input{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:11px 16px;font:inherit;font-size:16px;border-radius:999px;border:1px solid var(--bd,#8884);background:var(--bg,#fff);color:inherit}
+#sf button{font:inherit;padding:8px 16px;margin:3px;border-radius:999px;border:1px solid var(--bd,#8884);background:var(--ac2,#dde0d8);color:var(--tx,#333)}
+#sf button.p{background:var(--ac,#627061);color:var(--on,#fff)}
+#sf .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd,#8883)}#sf .r:first-of-type{border-top:0}#sf .r .n{flex:1;min-width:110px}#sf .r small{display:block;color:var(--mut,#777)}
+#sf .a{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--ac2,#dde0d8);color:var(--ac,#627061);font-weight:600}#sf .a.on:after{content:'';position:absolute;bottom:1px;left:1px;width:11px;height:11px;border-radius:50%;background:#4c9a6a;border:2px solid var(--card,#fff)}
+#sf summary{cursor:pointer;color:var(--ac,#627061)}
+#sf .m{width:fit-content;max-width:80%;margin:6px 0;padding:10px 14px;border-radius:20px;background:var(--card,#fff);border:1px solid var(--bd,#8883);white-space:pre-wrap;overflow-wrap:anywhere}#sf .m.me{margin-inline-start:auto;background:var(--ac2,#dde0d8)}#sf .m small{color:var(--mut,#777);font-size:.72em}
+#sf #sf-l{min-height:45vh}#sf .w{position:sticky;bottom:0}#sf .w input{margin:4px 0}`;
 document.head.appendChild(css);
-var btn=document.createElement('button');btn.id='sf-b';btn.textContent='👥';btn.setAttribute('aria-label','الأصدقاء');btn.onclick=open;document.body.appendChild(btn);
+if(typeof NAV!=='undefined'){var at=NAV.findIndex(function(x){return x[0]=='letters'});if(at<0)at=NAV.length-2;NAV.splice(at+1,0,['friends','❧','الأصدقاء']);if(typeof render==='function')render()}
+document.addEventListener('click',function(ev){if(ev.target.closest('[data-t="friends"]')){ev.stopPropagation();ev.preventDefault();open()}},true);
 function $(i){return document.getElementById(i)}
 function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
-function b(a,t,id){return'<button data-s="'+a+'" data-id="'+(id||'')+'">'+t+'</button>'}
+function b(a,t,id,p){return'<button'+(p?' class="p"':'')+' data-s="'+a+'" data-id="'+(id||'')+'">'+t+'</button>'}
 function say(t){var m=$('sf-m');if(m)m.textContent=t}
 function ok(r){if(r.error){say('خطأ: '+r.error.message);throw r.error}return r.data}
-function head(t){return b('x','✕ إغلاق')+'<h2>'+t+'</h2><div id="sf-m" role="status"></div>'}
+function head(t){return '<div>'+b('x','→ رجوع')+'</div>'+'<h2>'+t+'</h2><div id="sf-m" role="status"></div>'}
 function open(){if(!box){box=document.createElement('div');box.id='sf';document.body.appendChild(box);box.onclick=click}chat=null;home()}
 function close(){clearInterval(timer);if(box)box.remove();box=null;chat=null}
-function auth(){box.innerHTML=head('إنشاء حساب')+'<input id="sf-n" placeholder="اسمك (يظهر في البحث)" maxlength="40"><input id="sf-e" type="email" dir="ltr" placeholder="البريد الإلكتروني"><input id="sf-p" type="password" dir="ltr" autocomplete="new-password" placeholder="كلمة المرور (8 أحرف على الأقل)"><input id="sf-p2" type="password" dir="ltr" autocomplete="new-password" placeholder="تأكيد كلمة المرور">'+b('up','إنشاء الحساب')+'<hr><p>لديك حساب؟</p>'+b('login','تسجيل الدخول من الإعدادات')}
+function auth(){box.innerHTML=head('إنشاء حساب')+'<input id="sf-n" placeholder="اسمك (يظهر في البحث)" maxlength="40"><input id="sf-e" type="email" dir="ltr" placeholder="البريد الإلكتروني"><input id="sf-p" type="password" dir="ltr" autocomplete="new-password" placeholder="كلمة المرور (8 أحرف على الأقل)"><input id="sf-p2" type="password" dir="ltr" autocomplete="new-password" placeholder="تأكيد كلمة المرور">'+b('up','إنشاء الحساب','',1)+'<hr><p>لديك حساب؟</p>'+b('login','تسجيل الدخول من الإعدادات')}
 async function home(){
  if(!SB)return box.innerHTML=head('تعذّر الاتصال');
  if(!CU)return auth();
@@ -23,10 +34,15 @@ async function home(){
  var p=ids.length?ok(await SB.from('profiles').select('id,name').in('id',ids)):[];
  var on=ids.length?ok(await SB.from('presence').select('*').in('id',ids)):[];
  if(!box||chat)return;
- var rows=f.map(function(x){var o=x.a==uid?x.b:x.a,n=e((p.find(function(q){return q.id==o})||{}).name),live=on.some(function(q){return q.id==o&&Date.now()-Date.parse(q.last_seen)<75000});
-  var act=x.status=='accepted'?b('chat','مراسلة',o)+b('del','حذف',o):x.b==uid?'طلب صداقة '+b('acc','قبول',o)+b('del','رفض',o):'بانتظار الموافقة '+b('del','إلغاء',o);
-  return'<div class="r"><span>'+n+(live?' <b class="g">● متصل</b>':'')+'</span><span>'+act+'</span></div>'}).join('');
- box.innerHTML=head('الأصدقاء')+'<input id="sf-n" value="'+e(me.name)+'" maxlength="40">'+b('name','حفظ اسمي')+b('vis',me.show_online?'🟢 اتصالي ظاهر للأصدقاء':'⚪ اتصالي مخفي')+b('inv','🔗 نسخ رابط الدعوة')+'<input id="sf-q" placeholder="ابحث باسم الشخص">'+b('find','بحث')+'<div id="sf-r"></div><h3>قائمتي</h3>'+(rows||'<p>لا أصدقاء بعد.</p>')}
+ function row(x){var o=x.a==uid?x.b:x.a,n=(p.find(function(q){return q.id==o})||{}).name||'',live=on.some(function(q){return q.id==o&&Date.now()-Date.parse(q.last_seen)<75000});
+  var ok_=x.status=='accepted',inc=!ok_&&x.b==uid;
+  return'<div class="r"><span class="a'+(live?' on':'')+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small>'+(ok_?(live?'متصل الآن':'غير متصل'):inc?'يريد مصادقتك':'بانتظار الموافقة')+'</small></span><span>'+(ok_?b('chat','مراسلة',o,1)+b('del','حذف',o):inc?b('acc','قبول',o,1)+b('del','رفض',o):b('del','إلغاء',o))+'</span></div>'}
+ function sec(t,l,none){return l.length||none?'<div class="card"><h3>'+t+'</h3>'+(l.map(row).join('')||'<p>'+none+'</p>')+'</div>':''}
+ box.innerHTML=head('الأصدقاء')+'<div class="card"><input id="sf-q" placeholder="ابحث باسم الشخص">'+b('find','بحث','',1)+b('inv','دعوة صديق')+'<div id="sf-r"></div></div>'
+ +sec('طلبات الصداقة',f.filter(function(x){return x.status!='accepted'&&x.b==uid}))
+ +sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا أصدقاء بعد. أرسل دعوة أو ابحث بالاسم.')
+ +sec('طلبات أرسلتها',f.filter(function(x){return x.status!='accepted'&&x.a==uid}))
+ +'<details class="card"'+(me.name=='مستخدم'?' open':'')+'><summary>إعداداتي</summary><input id="sf-n" value="'+e(me.name)+'" maxlength="40">'+b('name','حفظ اسمي')+b('vis',me.show_online?'اتصالي: ظاهر للأصدقاء':'اتصالي: مخفي')+'</details>'}
 async function load(){
  var o=chat;if(!o||!CU)return;
  var d=ok(await SB.from('messages').select('*').or('and(sender.eq.'+uid+',receiver.eq.'+o+'),and(sender.eq.'+o+',receiver.eq.'+uid+')').order('id',{ascending:false}).limit(100)).reverse();
@@ -35,7 +51,7 @@ async function load(){
 async function click(ev){
  var t=ev.target.closest('[data-s]');if(!t)return;var a=t.dataset.s,id=t.dataset.id;
  try{
- if(a=='x')return close();
+ if(a=='x'){if(chat){clearInterval(timer);chat=null;return home()}return close()}
  if(a=='login'){close();view='settings';render();return}
  if(a=='up'){var n=$('sf-n').value.trim(),em=$('sf-e').value.trim(),p=$('sf-p').value;
   if(!n||!em||p.length<8)return say('أكمل الاسم والبريد، وكلمة المرور 8 أحرف على الأقل.');
@@ -50,7 +66,7 @@ async function click(ev){
  if(a=='add'){var r2=await SB.from('friends').insert({a:uid,b:id});if(r2.error&&r2.error.code=='23505')return say('يوجد طلب أو صداقة بينكما مسبقاً');ok(r2);return home()}
  if(a=='acc'){ok(await SB.from('friends').update({status:'accepted'}).eq('a',id).eq('b',uid));return home()}
  if(a=='del'){ok(await SB.from('friends').delete().or('and(a.eq.'+uid+',b.eq.'+id+'),and(a.eq.'+id+',b.eq.'+uid+')'));return home()}
- if(a=='chat'){chat=id;box.innerHTML=head('محادثة خاصة')+b('back','→ رجوع')+'<div id="sf-l"></div><input id="sf-t" placeholder="اكتب رسالتك" maxlength="4000"><input id="sf-f" type="file"><label>رسالة للمستقبل (اختياري)<input id="sf-d" type="datetime-local"></label>'+b('send','إرسال');await load();clearInterval(timer);timer=setInterval(function(){if(!document.hidden)load().catch(function(){})},5000);return}
+ if(a=='chat'){chat=id;var nm=t.closest('.r').querySelector('.n').firstChild.textContent;box.innerHTML=head(e(nm))+'<div id="sf-l"></div><div class="card w"><input id="sf-t" placeholder="اكتب رسالتك" maxlength="4000">'+b('send','إرسال','',1)+'<details><summary>ملف أو رسالة للمستقبل</summary><input id="sf-f" type="file"><label>تُفتح في<input id="sf-d" type="datetime-local"></label></details></div>';await load();clearInterval(timer);timer=setInterval(function(){if(!document.hidden)load().catch(function(){})},5000);return}
  if(a=='back'){clearInterval(timer);chat=null;return home()}
  if(a=='send'){var tx=$('sf-t').value.trim(),f=$('sf-f').files[0],d=$('sf-d').value,m={receiver:chat,body:tx};
   if(!tx&&!f)return;if(f&&f.size>10485760)return say('الحد الأقصى للملف 10 ميغابايت');
