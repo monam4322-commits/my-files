@@ -26,12 +26,14 @@ css.textContent=`#sf{position:fixed;inset:0;z-index:9001;overflow:auto;backgroun
 #sf #sf-st img{width:100%;aspect-ratio:1;object-fit:contain}#sf-st .add{display:grid;place-items:center;font-size:1.6rem;border:1px dashed var(--bd,#8886);border-radius:12px;cursor:pointer}#sf-st{max-height:200px;overflow-y:auto}#sf .got{background:none;border:0;padding:0}#sf .m.sk img{width:150px;border-radius:0}
 #sf .mn{border:0;background:none;padding:0 6px;margin:0}#sf .qt{display:block;border-inline-start:3px solid var(--ac,#627061);padding:2px 8px;margin-bottom:4px;font-size:.85em;opacity:.8;max-width:260px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#sf .fw{display:block}#sf-ac{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 10px;background:var(--card,#fff)}#sf-ac[hidden]{display:none}
 #sf{touch-action:pan-y}#sf .m{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .12s}#sf .m img{-webkit-touch-callout:none}#sf #sf-pin{margin:0;border-radius:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--card,#fff)}#sf #sf-pin[hidden]{display:none}
+#sf-top button.new{position:relative}#sf-top button.new:after{content:'';position:absolute;top:4px;right:5px;width:9px;height:9px;border-radius:50%;background:#c0392b}
 #sf-st,#sf-ex{padding:8px 12px;background:var(--card,#fff)}#sf-st:not([hidden]){display:grid;grid-template-columns:repeat(8,1fr)}#sf #sf-st button{border:0;background:none;font-size:1.7rem;padding:4px 0;margin:0}#sf-fn{padding:0 14px;font-size:.85em}#sf`;
 document.head.appendChild(css);
 var main=document.querySelector('main.main');
 if(main){var st=document.createElement('style');st.textContent='main.main{position:relative}#sf-top{position:absolute;top:12px;left:12px;z-index:20;display:flex;gap:6px;direction:ltr}#sf-top button{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--bd,#8884);background:var(--card,#fff);color:var(--ac,#627061);cursor:pointer}#sf-top svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';document.head.appendChild(st);
 var top=document.createElement('div');top.id='sf-top';
-top.innerHTML='<button type="button" data-v="all" aria-label="البحث عن أصدقاء" title="البحث عن أصدقاء"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button type="button" data-v="chats" aria-label="المحادثات" title="المحادثات"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>';
+var ic={find:['البحث في تطبيقي','<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'],all:['المحادثة','<path d="M4 5h16v11H9l-5 4z"/>'],ntf:['الإشعارات','<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>']};
+top.innerHTML=Object.keys(ic).map(function(k){return'<button type="button" data-v="'+k+'" aria-label="'+ic[k][0]+'" title="'+ic[k][0]+'"><svg viewBox="0 0 24 24">'+ic[k][1]+'</svg></button>'}).join('');
 top.onclick=function(ev){var x=ev.target.closest('[data-v]');if(x)open(x.dataset.v)};main.appendChild(top)}
 if(typeof NAV!=='undefined'){var at=NAV.findIndex(function(x){return x[0]=='letters'});if(at<0)at=NAV.length-2;NAV.splice(at+1,0,['friends','❧','الأصدقاء']);if(typeof render==='function')render()}
 document.addEventListener('click',function(ev){if(ev.target.closest('[data-t="friends"]')){ev.stopPropagation();ev.preventDefault();open('join')}},true);
@@ -79,6 +81,29 @@ function card(){
   var r=await SB.from('profiles').update({name:n,username:u}).eq('id',acc.id);if(r.error)return msg(r.error.code=='23505'?'اسم المستخدم محجوز.':'تعذّر الحفظ');
   var r2=await SB.from('private_info').upsert({user_id:acc.id,birth:bd,gender:g});if(r2.error)return msg('تعذّر الحفظ');
   acc=null;await sync();msg('تم الحفظ ✓')}}
+/* سجل الإشعارات التي وصلت هذا الجهاز */
+function ntfList(){return new Promise(function(res){var q=indexedDB.open('sf-ntf',1);q.onupgradeneeded=function(){q.result.createObjectStore('n',{autoIncrement:true})};q.onerror=function(){res([])};q.onsuccess=function(){var r=q.result.transaction('n').objectStore('n').getAll();r.onsuccess=function(){res(r.result.reverse().slice(0,100))};r.onerror=function(){res([])}}})}
+function seen(v){try{if(v)localStorage.setItem('sf-seen',v);return +localStorage.getItem('sf-seen')||0}catch(x){return 0}}
+async function ntfPage(){var l=await ntfList();if(!box||mode!='ntf')return;seen(Date.now());dot();
+ box.innerHTML=head('الإشعارات')+'<div class="card">'+(l.map(function(n){return'<div class="r"><span class="n">'+e(n.body)+'<small>'+new Date(n.t).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'})+'</small></span></div>'}).join('')||'<p>لا إشعارات بعد. يُسجَّل هنا كل إشعار يصل هذا الجهاز من الآن.</p>')+'</div>'}
+async function dot(){var b=document.querySelector('#sf-top [data-v="ntf"]');if(!b)return;var l=await ntfList();b.classList.toggle('new',!!l.length&&l[0].t>seen())}
+setInterval(dot,5000);setTimeout(dot,1000);
+/* بحث في سجلاتي داخل التطبيق */
+function norm2(x){return String(x).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()}
+function place(k,sub){var lib={watch:['المشاهدة','watch'],series:['المشاهدة','watch'],books:['الكتب','books'],langs:['التعليم','education'],courses:['التعليم','education'],study:['التعليم','education'],quran:['ذِكر','quran'],sport:['الصحة','health'],food:['الصحة','health']};
+ if(k=='lists'){if(sub=='cal:events')return['التقويم','calendar'];if(sub.indexOf('lib:')==0)return lib[sub.slice(4)]||(sub.indexOf('lib:pv')==0?['الصحة','health']:['القوائم','home']);return['المخطط','planner']}
+ return{goals:['الأهداف','goals'],notes:['اليوميات','journal'],habits:['العادات','home'],letters:['رسائلي','letters'],health:['الصحة','health'],zikr:['ذِكر','quran'],qada:['قضاء رمضان','quran'],tasmi:['التسميع','quran'],study:['التعليم','education']}[k]}
+function records(q){var out=[];q=norm2(q);
+ Object.keys(S).forEach(function(k){if(!place(k,''))return;
+  (function walk(v,sub,when,d){if(out.length>=60||d>7||v==null)return;
+   if(typeof v=='string'){if(v.length<2000&&!/^(data:|https?:)/.test(v)&&norm2(v).indexOf(q)>=0){var p=place(k,sub);out.push({t:v,s:p[0],v:p[1],w:when})}return}
+   if(typeof v!='object')return;var w=v.date||v.d;w=typeof w=='string'&&/^\d{4}-/.test(w)?w:when;
+   Object.keys(v).forEach(function(n){var m=n.match(/\d{4}-\d{2}(-\d{2})?/);walk(v[n],k=='lists'&&d==0?n:sub,m?m[0]:w,d+1)})})(S[k],'','',0)});
+ (S.habits||[]).forEach(function(h){if(norm2(h.n||'').indexOf(q)<0)return;var c=Object.keys(S.hlog||{}).filter(function(d){return S.hlog[d][h.id]}).length;out.forEach(function(o){if(o.t==h.n&&o.v=='home')o.w='أُنجزت '+c+' يوماً'})});
+ return out}
+function appSearch(){box.innerHTML=head('البحث في سجلاتي')+'<div class="card"><input id="sf-as2" placeholder="مثلاً: صلاة"></div><div class="card" id="sf-res" hidden></div>';
+ $('sf-as2').oninput=function(){var q=this.value.trim(),el=$('sf-res');el.hidden=q.length<2;if(el.hidden)return;var r=records(q);
+  el.innerHTML=r.map(function(x){return'<div class="r" data-s="go" data-id="'+x.v+'"><span class="n">'+e(x.t.slice(0,140))+'<small>'+e(x.s+(x.w?' · '+x.w:''))+'</small></span></div>'}).join('')||'<p>لا نتائج في سجلاتك.</p>'}}
 function $(i){return document.getElementById(i)}
 function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function b(a,t,id,p){return'<button'+(p?' class="p"':'')+' data-s="'+a+'" data-id="'+(id||'')+'">'+t+'</button>'}
@@ -94,6 +119,7 @@ function auth(up){box.innerHTML='<div>'+b('x','→ رجوع')+'</div><div class=
  +(up?'<input id="sf-p2" type="password" dir="ltr" placeholder="تأكيد كلمة المرور" autocomplete="new-password">':'')
  +b(up?'up':'login',up?'إنشاء الحساب':'دخول','',1)+(up?'':b('forgot','نسيت كلمة المرور؟'))+'<div id="sf-m" role="status"></div></div>'}
 async function home(){if(box)box.className='';
+ if(mode=='find')return appSearch();if(mode=='ntf')return ntfPage();
  if(typeof SB==='undefined'||!SB)return box.innerHTML=head('تعذّر الاتصال');
  if(mode=='reset')return newPw();
  if(!CU)return auth(mode=='join');
@@ -108,7 +134,7 @@ async function home(){if(box)box.className='';
   return'<div class="r"><span class="a'+(live?' on':'')+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small dir="ltr">@'+e(pr.username)+'</small><small>'+(ok_?(live?'متصل الآن':'غير متصل'):inc?'يريد مصادقتك':'بانتظار الموافقة')+'</small></span><span>'+(ok_?b('chat','مراسلة',o,1)+b('del','حذف',o):inc?b('acc','قبول',o,1)+b('del','رفض',o):b('del','إلغاء',o))+'</span></div>'}
  function sec(t,l,none){return l.length||none?'<div class="card"><h3>'+t+'</h3>'+(l.map(row).join('')||'<p>'+none+'</p>')+'</div>':''}
  if(mode=='chats')return box.innerHTML=head('المحادثات')+sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا محادثات بعد. أضيفي صديقاً من أيقونة البحث.');
- box.innerHTML=head('الأصدقاء')+'<div class="card"><input id="sf-q" placeholder="ابحث بالاسم أو @username" autocapitalize="none">'+b('find','بحث','',1)+b('inv','دعوة صديق')+b('push','🔔 تفعيل إشعارات هذا الجهاز')+'<div id="sf-r"></div></div>'
+ box.innerHTML=head('المحادثة')+'<div class="card"><input id="sf-q" placeholder="ابحث بالاسم أو @username" autocapitalize="none">'+b('find','بحث','',1)+b('inv','دعوة صديق')+b('push','🔔 تفعيل إشعارات هذا الجهاز')+'<div id="sf-r"></div></div>'
  +sec('طلبات الصداقة',f.filter(function(x){return x.status!='accepted'&&x.b==uid}))
  +sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا أصدقاء بعد. أرسل دعوة أو ابحث بالاسم.')
  +sec('طلبات أرسلتها',f.filter(function(x){return x.status!='accepted'&&x.a==uid}))
@@ -182,6 +208,7 @@ async function click(ev){
  var t=ev.target.closest('[data-s]');
  if(!t){var row=ev.target.closest('.r');t=row&&row.querySelector('[data-s="chat"]')}if(!t)return;var a=t.dataset.s,id=t.dataset.id;
  try{
+ if(a=='go'){close();view=id;render();return}
  if(a=='x'){if(chat){clearInterval(timer);chat=null;return home()}return close()}
  if(a=='t-in'||a=='t-up'){var em0=$('sf-e').value;auth(a=='t-up');$('sf-e').value=em0;return}
  if(a=='login'){var le=$('sf-e').value.trim(),lp=$('sf-p').value;if(!le||!lp)return say('أدخل البريد وكلمة المرور.');
