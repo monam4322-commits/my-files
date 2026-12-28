@@ -16,19 +16,30 @@ self.addEventListener('fetch',e=>{
     if(res.ok){const cp=res.clone();return caches.open(C).then(c=>c.put(r,cp)).catch(()=>{}).then(()=>res)}
     return res});
   e.waitUntil(net.catch(()=>{}));
-  e.respondWith(hit.then(m=>m||net.catch(()=>caches.match('./index.html'))));
+  e.respondWith(hit.then(m=>m||net.catch(()=>r.mode==='navigate'?caches.match('./index.html'):Response.error())));
 });
 
 /* ===== إشعارات بوصلتي ===== */
 function logNtf(body){return new Promise(function(res){var q=indexedDB.open('sf-ntf',1);q.onupgradeneeded=function(){q.result.createObjectStore('n',{autoIncrement:true})};q.onerror=res;
   q.onsuccess=function(){var tx=q.result.transaction('n','readwrite');tx.objectStore('n').add({t:Date.now(),body:body});tx.oncomplete=tx.onerror=res}})}
+function inChat(d){return clients.matchAll({type:'window',includeUncontrolled:true}).then(function(l){
+  return Promise.all(l.filter(function(c){return c.visibilityState==='visible'}).map(function(c){return new Promise(function(res){
+    var ch=new MessageChannel();setTimeout(function(){res(false)},800);
+    ch.port1.onmessage=function(ev){var a=ev.data;res(!!a&&(d.tag==='msg-'+a.id||String(d.title||'').trim()===String(a.name||'').trim()))};
+    c.postMessage({askChat:true},[ch.port2])})})).then(function(r){return r.indexOf(true)>=0})}).catch(function(){return false})}
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data.json(); } catch (x) {}
   var o = { body: d.body || '', dir: 'rtl', lang: 'ar', silent: false, vibrate: [300, 150, 300], data: { done: d.done || '' } };
   if (d.tag) { o.tag = d.tag; o.renotify = true; }
   if (d.done) o.actions = [{ action: 'done', title: 'فتح' }];
-  e.waitUntil(Promise.all([self.registration.showNotification(d.title || 'بوصلتي', o), logNtf(d.tag && d.tag.indexOf('msg-') === 0 ? d.title + ': ' + d.body : d.body || d.title || '')]));
+  var msg = String(d.tag || '').indexOf('msg-') === 0;
+  /* لا إشعار ولا تسجيل لرسائل المحادثة المفتوحة. Safari يلغي الاشتراك مع الإشعارات الصامتة، فنستثنيه */
+  var canSkip = msg && /Chrome|Firefox/.test(navigator.userAgent);
+  e.waitUntil((canSkip ? inChat(d) : Promise.resolve(false)).then(function (open) {
+    if (open) return;
+    return Promise.all([self.registration.showNotification(d.title || 'بوصلتي', o), logNtf(msg ? d.title + ': ' + (d.body || '') : d.body || d.title || '')]);
+  }));
 });
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
