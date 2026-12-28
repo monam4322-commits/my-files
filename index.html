@@ -604,9 +604,9 @@ body.wg-edit #v>.ed{cursor:grab}
 </head>
 <body><div class="bot" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="shell">
-<aside class="side"><div class="brand"><i>✦</i><b id="sT">بُوصْلَتِي</b><span id="sN">لَاجْ</span></div><nav class="nv" id="nv"></nav></aside>
+<aside class="side"><div class="brand"><i>✦</i><b id="sT">بُوصْلَتِي</b><span id="sN"></span></div><nav class="nv" id="nv"></nav></aside>
 <main class="main">
-<header class="hero" style="position:relative"><div class="av"><span><img id="av" alt="الصورة الشخصية"></span><button type="button" data-a="tb" data-t="settings" aria-label="الإعدادات">⚙</button></div><div><button id="cl" class="cl" data-a="sy" type="button" aria-label="المزامنة">☁</button><h1><span class="ar" id="tAr" lang="ar" dir="rtl">بُوصْلَتِي</span><span class="dv" aria-hidden="true">|</span><span class="en" id="tEn" lang="en" dir="ltr">My Compass</span></h1><p><span class="ar" id="nAr" lang="ar" dir="rtl">لَاجْ</span><span class="dv" aria-hidden="true">|</span><span class="en" id="nEn" lang="en" dir="ltr">Laj</span></p></div></header>
+<header class="hero" style="position:relative"><div class="av"><span><img id="av" alt="الصورة الشخصية"></span><button type="button" data-a="tb" data-t="settings" aria-label="الإعدادات">⚙</button></div><div><button id="cl" class="cl" data-a="sy" type="button" aria-label="المزامنة">☁</button><h1><span class="ar" id="tAr" lang="ar" dir="rtl">بُوصْلَتِي</span><span class="dv" aria-hidden="true">|</span><span class="en" id="tEn" lang="en" dir="ltr">My Compass</span></h1><p><span class="ar" id="nAr" lang="ar" dir="rtl"></span><span class="dv" aria-hidden="true">|</span><span class="en" id="nEn" lang="en" dir="ltr"></span></p></div></header>
 <div id="v"></div>
 </main>
 </div>
@@ -1241,7 +1241,7 @@ return POP.map(function(p){return{t:p[0],ar:p[1],d:Math.min(score(q,p[0]),score(
 var WO='rel',WK='all',INF={},ET=null;
 function items(){return['watch','series'].reduce(function(o,k){return o.concat(L('lib:'+k).map(function(x,i){return{k:k,i:i,x:x}}))},[])}
 function ikey(x){return LANG+':'+(x.tm?x.mt+x.tm:x.id)}
-var ALIAS={"tt4857264": "الضيف غير المرئي|الضيف الخفي", "tt0119528": "الكاذب|كاذب كاذب|liar lair", "tt0109686": "الغبي والأغبى|غبي وأغبى|jumb and dumber", "tt4729430": "كلاوس", "tt0408790": "خطة الطيران|flight plan", "tt1375666": "استهلال|انسبشن|البداية", "tt5715874": "مقتل الغزال المقدس|قتل غزال مقدس", "tt2279339": "حب آل كوبر|love the cooper's", "tt7668870": "البحث", "tt8593538": "هل هذا هو الحب|is this love", "tt8676044": "معك كل شيء|كل شيء جميل معك|everything is beautiful with you", "tt1526284": "اي لاف يو|i love you", "tt0177971": "العاصفة الكاملة|العاصفة المثالية", "tt0377092": "فتيات لئيمات", "tt7846844": "إينولا هولمز|انولا هولمز", "tt10341034": "الصندوق الأسود", "tt1273678": "الجاسوس المجاور", "tt3531824": "نيرف|العصب", "tt3281548": "نساء صغيرات", "tt1638002": "مع حبي روزي|حب روزي", "tt0983946": "جزيرة الخيال|فانتازي ايلاند", "tt6820256": "القطب الشمالي|اركتيك", "tt0758758": "في البرية|إلى البرية", "tt1800372": "الأولاد لا يبكون", "tt1838556": "اللص الشريف|اللص الصادق", "tt1878841": "الظلام", "tt2948372": "روح|سول", "tt2850386": "عائلة كرودز|the croods 2", "tt11464826": "المعضلة الاجتماعية", "tt1255953": "حرائق|insidies", "tt0481369": "الرقم 23|الغرفة 23|the room 23", "tt1790864": "عداء المتاهة|متاهة العداء"};
+var ALIAS={};
 function names(s){return[s.t,s.ar].concat((ALIAS[s.imdb]||'').split('|')).filter(Boolean).map(norm)}
 function libHits(q){q=norm(q);if(q.length<2)return[];var all=items(),hit=all.filter(function(o){return names(o.x).some(function(n){return n.indexOf(q)>=0})});if(!hit.length&&q.length>=4)hit=all.filter(function(o){return names(o.x).some(function(n){return score(q,n)<=1})});return hit.slice(0,6)}
 function libBlock(){var a=libHits(MQ);if(!a.length)return'';return '<div class="m">'+tt('في مكتبتك')+'</div>'+a.map(function(o){var s=o.x;
@@ -1316,7 +1316,7 @@ function gsel(list){var n={};list.forEach(function(o){genres(o.x.g).forEach(func
 return '<select class="wg" id="wg" aria-label="'+tt('نوع الفيلم')+'"><option value="">'+tt('كل الأنواع')+'</option>'+Object.keys(n).sort().map(function(g){return '<option value="'+esc(g)+'"'+(P.wg==g?' selected':'')+'>'+esc(tt(g))+' ('+n[g]+')</option>'}).join('')+'</select>'}
 document.addEventListener('change',function(e){if(e.target.id=='wg'){P.wg=e.target.value;render()}});
 /* قائمتي: [العنوان, السنة, IMDb, الأنواع, البلد, ملاحظتي] */
-var SEED=[["The Invisible Guest", "2016", "tt4857264", "إثارة وتشويق، غموض، جريمة", "إسبانيا", "اثاره وتشويق اروع فلم✨"], ["Liar Liar", "1997", "tt0119528", "كوميديا", "الولايات المتحدة", "كوميدي جيم كيري"], ["Dumb and Dumber", "1994", "tt0109686", "كوميديا", "الولايات المتحدة", "كوميدي جيم كيري"], ["Klaus", "2019", "tt4729430", "رسوم متحركة، عائلي، كوميديا", "إسبانيا", "انميشن مُعبر"], ["Flightplan", "2005", "tt0408790", "إثارة وتشويق، غموض", "الولايات المتحدة", "اثاره رائع جداً"], ["Inception", "2010", "tt1375666", "إثارة وتشويق، خيال علمي، أكشن", "الولايات المتحدة، المملكة المتحدة", "تشويق"], ["The Killing of a Sacred Deer", "2017", "tt5715874", "غموض، دراما، إثارة وتشويق", "أيرلندا، المملكة المتحدة", "غامض غريب سخيف بايخ"], ["Love the Coopers", "2015", "tt2279339", "كوميديا، عائلي", "الولايات المتحدة", "كوميدي عائلي جميل"], ["Searching", "2018", "tt7668870", "غموض، إثارة وتشويق", "الولايات المتحدة", "غموض حماس بجنن"], ["دار الأيتام", "", "", "عائلي", "", "عائلي بيض"], ["Aşk Bu Mu?", "2018", "tt8593538", "رومانسي", "تركيا", "رومنسي بيض"], ["Her Şey Seninle Güzel", "2018", "tt8676044", "رومانسي", "تركيا", "رومنسي بيضض"], ["Ay Lav Yu", "2010", "tt1526284", "كوميديا، رومانسي", "تركيا", "تركي كوميدي"]];SEED=SEED.concat([["The Perfect Storm", "2000", "tt0177971", "دراما، إثارة وتشويق، مغامرة", "الولايات المتحدة", "دراما واثارة"], ["Mean Girls", "2004", "tt0377092", "دراما، كوميديا", "الولايات المتحدة", "دراما"], ["Enola Holmes", "2020", "tt7846844", "مغامرة، غموض", "المملكة المتحدة", "مغامرة"], ["Black Box", "2021", "tt10341034", "غموض، إثارة وتشويق", "فرنسا", "غموض"], ["The Spy Next Door", "2010", "tt1273678", "كوميديا، أكشن", "الولايات المتحدة", "كوميدي اكشن"], ["Nerve", "2016", "tt3531824", "إثارة وتشويق", "الولايات المتحدة", "زفت"], ["Little Women", "2019", "tt3281548", "دراما، رومانسي", "الولايات المتحدة", "كلاسيكي ورائع"], ["Love, Rosie", "2014", "tt1638002", "رومانسي، كوميديا", "المملكة المتحدة", "زفت"], ["Fantasy Island", "2020", "tt0983946", "خيال علمي، فانتازيا، رعب", "الولايات المتحدة", "خيال علمي رائع"], ["Arctic", "2018", "tt6820256", "نجاة، مغامرة، دراما", "أيسلندا", "النجاة"], ["Into the Wild", "2007", "tt0758758", "مغامرة، دراما، غموض", "الولايات المتحدة", "مغامرة، عموض"], ["Cool Kids Don't Cry", "2012", "tt1800372", "دراما، عائلي", "هولندا", "درامي"], ["Honest Thief", "2020", "tt1838556", "أكشن، إثارة وتشويق", "الولايات المتحدة", "اكشن"], ["The Darkness", "2016", "tt1878841", "إثارة وتشويق، رعب", "الولايات المتحدة", "اثارة"], ["Soul", "2020", "tt2948372", "رسوم متحركة، كوميديا، عائلي", "الولايات المتحدة", "انميشن"], ["The Croods: A New Age", "2020", "tt2850386", "رسوم متحركة، كوميديا، عائلي", "الولايات المتحدة", "انميشن"], ["The Social Dilemma", "2020", "tt11464826", "وثائقي، دراما", "الولايات المتحدة", "فيلم وثائقي من اجمل ما شاهدت✨"], ["Incendies", "2010", "tt1255953", "دراما، غموض", "كندا", "درامي صادم زفت"], ["The Number 23", "2007", "tt0481369", "غموض، إثارة وتشويق", "الولايات المتحدة", "غموض اروع فيلم✨"], ["The Maze Runner", "2014", "tt1790864", "أكشن، خيال علمي، غموض", "الولايات المتحدة", "اكشن رائع"]]);var SB1=false;
+var SEED=[];var SB1=false;
 function seedFind(r){return items().filter(function(o){return(r[2]&&o.x.imdb===r[2])||norm(o.x.t)===norm(r[0])})[0]}
 async function seedDetails(x){try{var j=await tmdb('find/'+x.imdb,'&external_source=imdb_id'),m=(j.movie_results||[])[0];if(m){if(m.poster_path)x.p=x.p||'https://image.tmdb.org/t/p/w342'+m.poster_path;x.plot=x.plot||m.overview||''}}catch(e){SE='TMDB: '+e.message}
 try{var o=await omdb('plot=full&i='+x.imdb);if(o.Response!=='False'){x.p=x.p||ok(o.Poster);x.plot=x.plot||ok(o.Plot);x.r=x.r||ok(o.imdbRating);x.rt=x.rt||ok(o.Runtime);x.dir=x.dir||ok(o.Director);x.cast=x.cast||ok(o.Actors)}}catch(e){SE=(SE?SE+' | ':'')+'OMDb: '+e.message}}
@@ -2644,7 +2644,7 @@ html body .cal-t-period.pt-exp{opacity:.55;outline:1px dashed #c96f95}
 <script>
 (function(){
 /* ===== Period Tracker: مصدر البيانات الوحيد هو S.period (يُحفظ مع بقية التطبيق) ===== */
-var SEED=['04-07 04-12','05-03 05-08','05-28 06-02','06-24 06-29','07-21 07-25','08-16 08-23','09-11 09-16','10-07 10-14','11-01 11-07','11-27 12-02','12-23'].map(function(x,i){var p=x.split(' ');return{id:'s'+i,start:'2026-'+p[0],end:p[1]?'2026-'+p[1]:'',symptoms:i==5?[{d:'2026-08-21',t:'ألم أسفل الظهر'}]:[],expected:p[1]?'':'2026-12-29'}});
+var SEED=[];
 var q='',filter='all';
 function data(){return JSON.parse(JSON.stringify((S.period&&S.period.records)||SEED).split(' (Lower back pain)').join('')).sort(function(a,b){return a.start.localeCompare(b.start)})}
 function commit(r){S.period={records:r};save();render()}
@@ -4119,7 +4119,7 @@ function zikrH(open,w){
 /* ===== قضاء رمضان ===== */
 function diff(x,y){return Math.round((Date.parse(y)-Date.parse(x))/864e5)+1}
 function Q(){
-  var all=S.qada=S.qada||{rows:[{k:'f',d:'2026-02-23',n:4},{k:'b',d:'2026-03-13'},{k:'f',d:'2026-03-19',n:6}],start:'2026-02-19',prev:1,owed:''};
+  var all=S.qada=S.qada||{rows:[],start:'2027-02-08',prev:0,owed:''};
   if(!all.years){all.years={'2026':{start:all.start,prev:all.prev,owed:all.owed,rows:all.rows||[]}};all.year='2026';delete all.start;delete all.prev;delete all.owed;delete all.rows}
   var q=all.years[all.year]=all.years[all.year]||{start:'',prev:0,owed:'',rows:[]};
   q.rows.forEach(function(r){if(r.k=='f'&&!r.to){r.to=add(r.d,Math.max(1,+r.n||1)-1);delete r.n}});return q}
@@ -4858,6 +4858,6 @@ if(view=='watch'||view=='books')render();
 html body.wg-edit #v#v>[data-key]:not(.rzing){animation:jig-all .16s ease-in-out infinite alternate!important}
 @keyframes jig-all{from{rotate:-.35deg}to{rotate:.35deg}}
 </style>
-<script src="./social.js?v=8"></script>
+<script src="./social.js?v=11"></script>
 </body>
 </html>
