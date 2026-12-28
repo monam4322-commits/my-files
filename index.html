@@ -622,7 +622,7 @@ P.removeEventListener=function(t,f,o){return rem.call(this,t,typeof f==='functio
 ['setTimeout','setInterval','requestAnimationFrame'].forEach(function(n){var o=window[n];window[n]=function(f){var a=[].slice.call(arguments);a[0]=wrap(f);return o.apply(window,a)}});
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="./supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js" crossorigin="anonymous"></script>
 <script>
 /* ===== إعداد المزامنة السحابية: ضعي مفتاحيك هنا ===== */
@@ -4858,6 +4858,6 @@ if(view=='watch'||view=='books')render();
 html body.wg-edit #v#v>[data-key]:not(.rzing){animation:jig-all .16s ease-in-out infinite alternate!important}
 @keyframes jig-all{from{rotate:-.35deg}to{rotate:.35deg}}
 </style>
-<script src="./social.js"></script>
+<script src="./social.js?v=5"></script>
 </body>
 </html>
