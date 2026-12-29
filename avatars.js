@@ -14,18 +14,18 @@ var NM=['نور','أسامة','محمد','رند','لجين'],BGS=['#efc08f','#a
 var FB=['2','6','3','1','5'];
 function theme(){return getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#627061'}
 function url(c){if(!c)return'';if(A[c])return A[c];var m=/^([mn]0[1-5])-([0-8t])-([0-3])$/.exec(c);if(!m)return'';
- var bg=m[2]=='t'?theme():BGS[+m[2]],key=c+bg;if(URLS[key])return URLS[key];
+ var bw=m[1].charAt(0)=='n',bg=bw?'#f6f3ee':m[2]=='t'?theme():BGS[+m[2]],key=c+bg;if(URLS[key])return URLS[key];
  var e=EY[m[1]],l=e[0],r=e[1],y=e[2],d=(r-l)*.4,a='';
  if(m[3]=='1'||m[3]=='2'){var fill=m[3]=='2'?'#222':'none';a='<g stroke="#2b2420" stroke-width="1.1" fill="'+fill+'"><circle cx="'+l+'" cy="'+y+'" r="'+d+'"/><circle cx="'+r+'" cy="'+y+'" r="'+d+'"/><path fill="none" d="M'+(l+d)+' '+y+'Q50 '+(y-2)+' '+(r-d)+' '+y+'"/></g>'}
  if(m[3]=='3'){var fx=l-7,fy=y-14;a='<g fill="#f08ca0">'+[[0,-3.6],[3.4,-1.1],[2.1,2.9],[-2.1,2.9],[-3.4,-1.1]].map(function(p){return'<circle cx="'+(fx+p[0])+'" cy="'+(fy+p[1])+'" r="2.9"/>'}).join('')+'</g><circle cx="'+fx+'" cy="'+fy+'" r="2" fill="#f8d66d"/>'}
- var k=17.5/(r-l),t='translate(50 44) scale('+k+') translate('+(-(l+r)/2)+' '+(-y)+')';
- var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="220" height="220"><defs><radialGradient id="g" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#c)"><rect width="100" height="100" fill="'+bg+'"/><rect width="100" height="100" fill="url(#g)"/><g transform="'+t+'"><image href="'+F[m[1]]+'" width="100" height="100"/>'+a+'</g></g><circle cx="50" cy="50" r="48.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/></svg>';
+ var k=1.24,t='translate(50 44) scale('+k+') translate('+(-(l+r)/2)+' '+(-y)+')';
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="220" height="220"><defs><radialGradient id="g" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#c)"><rect width="100" height="100" fill="'+bg+'"/><g transform="'+t+'"><image href="'+F[m[1]]+'" width="100" height="100"/>'+a+'</g></g></svg>';
  return URLS[key]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function current(){return ls('sf-avpick')||(typeof S=='object'&&S&&S.media&&S.media.avc)||''}
 function famBox(){var d=document.createElement('div');d.className='avf';var st={t:'m',n:0,bg:'t',a:'0'},m=/^([mn])0([1-5])-([0-8t])-([0-3])$/.exec(current());if(m)st={t:m[1],n:+m[2],bg:m[3],a:m[4]};d._st=st;return d}
 function draw(d){var s=d._st,bt=function(k,v,on,inner,style){return'<button type="button" data-fk="'+k+'" data-fv="'+v+'" class="'+(on?'on':'')+'"'+(style?' style="'+style+'"':'')+'>'+inner+'</button>'};
  d.parentNode.querySelectorAll('.fam').forEach(function(b){var n=+b.dataset.fv,on=s.n==n;b.classList.toggle('on',on);b.firstChild.src=url(s.t+'0'+n+'-'+(on?s.bg+'-'+s.a:FB[n-1]+'-0'))});
- d.innerHTML=s.n?'<div class="fo">'+bt('bg','t',s.bg=='t','الثيم')+BGS.map(function(c,i){return bt('bg',i,s.bg==i,'','background:'+c+'!important;width:26px;height:26px;padding:0')}).join('')+'</div><div class="fo">'+ACC.map(function(a,i){return bt('a',i,s.a==i,a)}).join('')+'</div>':''}
+ d.innerHTML=s.n?(s.t=='n'?'':'<div class="fo">'+bt('bg','t',s.bg=='t','الثيم')+BGS.map(function(c,i){return bt('bg',i,s.bg==i,'','background:'+c+'!important;width:26px;height:26px;padding:0')}).join('')+'</div>')+'<div class="fo">'+ACC.map(function(a,i){return bt('a',i,s.a==i,a)}).join('')+'</div>':''}
 function choose(k,el){if(document.getElementById('sf-bd')&&el.closest('#sf')){ls('sf-avpick',k);var u=document.getElementById('sf-u');ls('sf-avuser',u?u.value:'')}else{mine(k);store(k)}}
 /* 30 شخصية، وكل واحدة ملوّنة أو أبيض وأسود */
 function grid(){var d=document.createElement('div');d.className='avg';var cur=ls('sf-avpick')||(typeof S=='object'&&S&&S.media&&S.media.avc)||'',m=/^(b|n0)/.test(cur)?'b':'c';
