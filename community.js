@@ -109,7 +109,7 @@ function who(d,id){return(d.people[id]||{}).name||'؟'}
 function W(d){return d&&d.role!='viewer'}
 function pend(v){try{if(v===undefined)return localStorage.getItem(JK)||'';v?localStorage.setItem(JK,v):localStorage.removeItem(JK)}catch(x){}return''}
 function roleSel(id,v,label){return'<select id="'+id+'" aria-label="'+e(label)+'">'+['viewer','editor'].map(function(r){return'<option value="'+r+'"'+(r==v?' selected':'')+'>'+RN[r]+'</option>'}).join('')+'</select>'}
-function av(d,id){return'<span class="av" style="--h:'+(parseInt(String(id).slice(0,4),16)%360||90)+'" title="'+e(who(d,id))+'">'+e(who(d,id).charAt(0))+'</span>'}
+function av(d,id){return'<span class="av" data-av="'+e(id)+'" style="--h:'+(parseInt(String(id).slice(0,4),16)%360||90)+'" title="'+e(who(d,id))+'">'+e(who(d,id).charAt(0))+'</span>'}
 
 async function loadBoards(){var l=ok(await A.SB.from('boards').select('*').order('created_at'));D.boards=l;var p=await A.SB.from('board_cards').select('board_id,list_id,title,done,due').order('pos').limit(1000);D.peek=p.data||[];var pl=await A.SB.from('board_lists').select('id,name');D.pl=pl.data||[];
  var mm=await A.SB.from('board_members').select('board_id,user_id'),ac=await A.SB.from('board_activity').select('*').order('created_at',{ascending:false}).limit(6);D.mm=mm.data||[];D.ac=ac.data||[];
@@ -147,7 +147,7 @@ function paint(force){
 
 var TINT=['#5f9e7e','#dd7f5f','#9678a8','#e0a32a','#5f9296'],ART='<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="400" height="120" fill="#f6b98a"/><circle cx="205" cy="62" r="44" fill="#fbdc8e"/><path d="M0 92L70 34l48 40 30-18 62 52H0z" fill="#a99cbf"/><path d="M190 108l82-62 40 34 32-28 56 42v26H190z" fill="#d98f99"/><path d="M0 88q60-22 130 4t150-4 120 6v26H0z" fill="#8fb3a5"/><path d="M0 108q90-26 200-2t200-10v24H0z" fill="#4f8079"/><path d="M26 108l9-30 9 30zm18 4l8-24 8 24zm312-6l9-32 9 32z" fill="#1f4f4a"/></svg>';
 function nm(id){return(D.pf||{})[id]||'عضو'}
-function face(id){return'<span class="av" style="--h:'+(parseInt(String(id).slice(0,4),16)%360||90)+'">'+e(nm(id).charAt(0))+'</span>'}
+function face(id){return'<span class="av" data-av="'+e(id)+'" style="--h:'+(parseInt(String(id).slice(0,4),16)%360||90)+'">'+e(nm(id).charAt(0))+'</span>'}
 function panel(t,b){return'<section class="card pn"><h3>'+t+'</h3>'+b+'</section>'}
 css.textContent+=`:is(.cmx,#sf) .cmhero>img{display:block;width:100%;height:140px;object-fit:cover}
 :is(.cmx,#sf) .pick-hero{position:absolute;top:8px;inset-inline-end:8px;display:flex;gap:6px}:is(.cmx,#sf) .pick-hero label,:is(.cmx,#sf) .pick-hero button{cursor:pointer;margin:0;padding:6px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:.78em}
@@ -217,10 +217,10 @@ function boardHtml(d){
 function comments(d,c){return d.com.filter(function(x){return x.card_id==c.id}).map(function(x){var mine=x.user_id==A.uid()||d.role=='owner';
  return'<div class="ck">'+av(d,x.user_id)+'<span><small>'+e(who(d,x.user_id))+(x.created_at?' · '+new Date(x.created_at).toLocaleString('ar',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'')+'</small>'+e(x.body)+'</span>'+(W(d)&&mine?btn('delcom','✕',x.id):'')+'</div>'}).join('')}
 function team(d){var own=d.role=='owner',h='';
- if(own)h+='<h3>رابط دعوة</h3>'+roleSel('cm-sr',SR,'صلاحية الدعوة')+btn('mklink','🔗 إنشاء رابط','')+btn('revoke','إلغاء كل الروابط','')
-  +(LINK?'<input id="cm-ln" dir="ltr" readonly value="'+e(LINK)+'">'+btn('sharelink','⤴ مشاركة الرابط','','p')+'<small>صالح 7 أيام. كل من يملكه يستطيع الانضمام.</small>':'');
- h+='<h3>الأعضاء</h3>'+d.members.map(function(m){var o=m==d.b.owner;return'<div class="ck">'+av(d,m)+'<span>'+e(who(d,m))+'<small>'+(o?'المالكة':RN[d.roles[m]])+'</small></span>'+(own&&!o?roleSel('cm-r'+m,d.roles[m],'صلاحية '+who(d,m)).replace('<select','<select data-role="'+e(m)+'"')+btn('kick','✕',m):'')+'</div>'}).join('');
- return h+(own?'<h3>إضافة من أصدقائي</h3><div id="cm-fr">'+(FR||'…')+'</div><h3>اسم المجموعة</h3><input id="cm-bn" data-f="bname" maxlength="60" value="'+e(d.b.name)+'">'+btn('delb','حذف المجموعة',''):btn('leave','مغادرة المجموعة',''))}
+ if(own)h+='<section class="tm"><h3>🔗 رابط دعوة</h3><label>صلاحية المدعو'+roleSel('cm-sr',SR,'صلاحية الدعوة')+'</label>'+btn('mklink','إنشاء رابط','','p wide')
+  +(LINK?'<input id="cm-ln" dir="ltr" readonly value="'+e(LINK)+'">'+btn('sharelink','⤴ مشاركة الرابط','','p wide')+'<small>صالح 7 أيام. كل من يملكه يستطيع الانضمام.</small>':'')+btn('revoke','إلغاء كل الروابط','','link')+'</section>';
+ h+='<section class="tm"><h3>👥 الأعضاء ('+d.members.length+')</h3>'+d.members.map(function(m){var o=m==d.b.owner,ed=own&&!o;return'<div class="mrow">'+av(d,m)+'<span class="nm">'+e(who(d,m))+(ed?'':'<small>'+(o?'المالكة':RN[d.roles[m]])+'</small>')+'</span>'+(ed?roleSel('cm-r'+m,d.roles[m],'صلاحية '+who(d,m)).replace('<select','<select data-role="'+e(m)+'"')+btn('kick','✕',m,'x'):o?'<em>👑</em>':'')+'</div>'}).join('')+'</section>';
+ return h+(own?'<section class="tm"><h3>＋ إضافة من أصدقائي</h3><div id="cm-fr">'+(FR||'…')+'</div></section><section class="tm"><h3>✎ اسم المجموعة</h3><input id="cm-bn" data-f="bname" maxlength="60" value="'+e(d.b.name)+'"></section>'+btn('delb','حذف المجموعة','','danger wide'):btn('leave','مغادرة المجموعة','','danger wide'))}
 function roCard(d,c){var names=c.members.filter(function(m){return d.people[m]}).map(function(m){return who(d,m)}).join('، ');
  return img(c,'cvb')+'<h2 class="ro">'+e(c.title)+'</h2>'+(c.body?'<p class="ro">'+e(c.body)+'</p>':'')
  +(c.due?'<p>🕒 '+new Date(c.due+'T00:00').toLocaleDateString('ar',{day:'numeric',month:'long'})+(c.done?' ✓':'')+'</p>':'')+(names?'<p>👥 '+e(names)+'</p>':'')
@@ -465,7 +465,7 @@ function groupsHtml(){
  if(!bid||view!='groups')return boardsHtml();
  var d=cur();if(!d)return'<div id="cm-root" class="cmx cm bd"><div class="bh">'+btn('home','→','','')+'<h2>…</h2></div><div id="sf-m" role="status"></div></div>';
  var pic=d.b.bg&&U[d.b.bg];
- return'<div id="cm-root" class="cmx cm bd'+(pic?' pic':'')+'" style="--c:'+e(d.b.color)+(pic?';--pic:url(&quot;'+e(pic.url)+'&quot;)':'')+'">'+boardHtml(d)+'</div>'}
+ var full=document.body.classList.contains('cm-full');return'<div id="cm-root" class="cmx cm bd'+(pic?' pic':'')+'" style="--c:'+e(d.b.color)+(pic?';--pic:url(&quot;'+e(pic.url)+'&quot;)':'')+'"><button type="button" class="cm-fs" aria-label="'+(full?'إنهاء الشاشة الكاملة':'شاشة كاملة')+'">'+(full?'✕':'⛶')+'</button>'+boardHtml(d)+'</div>'}
 css.textContent+=`
 .cmx [data-c]{cursor:pointer}
 #cm-root.cm.bd{position:relative;height:auto;min-height:60vh;overflow:hidden;border-radius:18px;border:1px solid var(--bd);padding:0 0 4px;margin:0}
@@ -477,6 +477,22 @@ css.textContent+=`
 @media(max-width:600px){#v .cmx .cmst{grid-template-columns:repeat(2,1fr)}}
 #v .cmx button.p{font:inherit;padding:9px 18px;border:0;border-radius:999px;background:var(--ac);color:var(--on,#fff);cursor:pointer}
 @media(min-width:900px){#cm-root.cm.bd{padding-right:210px}}`;
+/* الشاشة الكاملة للمجموعة: زر ⛶ أو ضغط مرتين */
+css.textContent+=`
+body.cm-full{overflow:hidden}
+#cm-root.cm.bd .bh{padding-left:56px}
+body.cm-full #cm-root.cm.bd{position:fixed;inset:0;z-index:9000;margin:0;border:0;border-radius:0;overflow:auto;overscroll-behavior:contain;background-color:var(--bg,#f2eee8);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.cmx .cm-fs{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;z-index:6;width:40px;height:40px;padding:0;margin:0;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1.2rem;cursor:pointer}`;
+function setFull(on){document.body.classList.toggle('cm-full',!!on);var b=box.querySelector('.cm-fs');if(b){b.textContent=on?'✕':'⛶';b.setAttribute('aria-label',on?'إنهاء الشاشة الكاملة':'شاشة كاملة')}}
+var tapT=0,openT=0;
+box.addEventListener('click',function(ev){var now=Date.now(),full=document.body.classList.contains('cm-full');
+ if(ev.target.closest('.cm-fs'))return setFull(!full);
+ /* ضغطتان على اسم المجموعة: الأولى تفتحها والثانية تقع على اللوحة */
+ if(ev.target.closest('.cmx [data-c="open"]')){openT=now;return}
+ if(openT&&now-openT<600&&view=='groups'&&bid){openT=tapT=0;return setFull(true)}
+ if(!ev.target.closest('#cm-root')||ev.target.closest('button,input,textarea,select,a,label,.kc,[data-c]')){tapT=0;return}
+ if(now-tapT<350){tapT=0;setFull(!full)}else tapT=now});
+document.addEventListener('keydown',function(ev){if(ev.key=='Escape'&&!cid)setFull(false)});
 var oPage=pageHTML;pageHTML=function(v){return v==='groups'?groupsHtml():oPage(v)};
 /* داخل اللوحة نفسها لا يوجد وضع ترتيب ودجات */
 var oLay=applyLay;applyLay=function(){if(view==='groups'&&bid){ED=false;box.classList.remove('fr','rsz');edBar();return}oLay()};
@@ -490,6 +506,7 @@ render=function(){
  document.querySelectorAll('#v [data-sc]').forEach(function(x){sc[x.dataset.sc]=[x.scrollLeft,x.scrollTop]});
  if(leaving)leave();if(entering)enter();
  rBase.apply(this,arguments);
+ if(!(view=='groups'&&bid))document.body.classList.remove('cm-full');
  paintLayer(top);
  var now=view=='groups'?bid:null;if(now&&now!==shown)requestAnimationFrame(function(){var r=$('cm-root');if(r)r.scrollIntoView({block:'start'})});shown=now;
  Object.keys(keep).forEach(function(id){var n=$(id);if(n&&keep[id])n.value=keep[id]});
@@ -501,4 +518,27 @@ document.addEventListener('keydown',function(ev){if(ev.key=='Escape'&&cid&&view=
 document.addEventListener('click',function(ev){if(view=='groups'&&bid&&ev.target.closest('[data-t="groups"]')){bid=cid=null;fetchList()}},true);
 /* عند تسجيل الدخول أو الخروج تُمسح بيانات الحساب السابق ويُعاد التحميل */
 var who0=null;setInterval(function(){var u=CU&&CU.id||null;if(u===who0)return;who0=u;leave();D={boards:null,b:{}};if(view=='groups'){if(u)enter();render()}else if(box.querySelector('.cmx'))render()},800);
+/* ورقة المشاركة بتصميم بطاقات، ومنع تحرك الأوراق أفقياً على الهاتف */
+css.textContent+=`
+:is(.cmx,#sf).cm .sheet{overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain}
+:is(.cmx,#sf).cm .sheet *{min-width:0;max-width:100%}
+:is(.cmx,#sf).cm .sheet .pick{flex-wrap:wrap}
+:is(.cmx,#sf).cm .sheet input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:46px}
+:is(.cmx,#sf).cm .sheet .ck{width:auto;height:auto;border:0;border-radius:0;background:none;color:inherit;font-size:1em;line-height:1.4}
+:is(.cmx,#sf) .tm{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px 14px;margin:0 0 12px}
+:is(.cmx,#sf).cm .sheet .tm h3{margin:0 0 10px}
+:is(.cmx,#sf) .tm label{display:block;font-size:.82em;color:var(--mut)}
+:is(.cmx,#sf) .tm select{font:inherit;font-size:16px;height:40px;padding:0 10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:inherit}
+:is(.cmx,#sf).cm .sheet .mrow select{flex:none;width:118px;margin:0}
+:is(.cmx,#sf) .tm label select{display:block;width:100%;margin:4px 0 8px;height:46px}
+:is(.cmx,#sf) .mrow{display:flex;align-items:center;gap:12px;min-height:56px}
+:is(.cmx,#sf) .mrow+.mrow{border-top:1px solid var(--bd)}
+:is(.cmx,#sf).cm .mrow .av{flex:none;width:40px;height:40px;margin:0;font-size:1em}
+:is(.cmx,#sf) .mrow .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}
+:is(.cmx,#sf) .mrow small{display:block;font-weight:400;font-size:.75em;color:var(--mut)}
+:is(.cmx,#sf) .mrow em{font-style:normal}
+:is(.cmx,#sf).cm .sheet button.x{flex:none;width:36px;height:36px;padding:0;margin:0;border:0;background:#c0392b14;color:#c0392b}
+:is(.cmx,#sf).cm .sheet button.wide{display:block;width:100%;height:46px;margin:6px 0;border-radius:12px}
+:is(.cmx,#sf).cm .sheet button.link{display:block;margin:4px auto 0;border:0;background:none;color:var(--mut);text-decoration:underline}
+:is(.cmx,#sf).cm .sheet button.danger{background:transparent;border:1px solid #c0392b66;color:#c0392b}`;
 })();
