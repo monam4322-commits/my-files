@@ -137,7 +137,9 @@ async function home(){if(box)box.className='';setTimeout(applySide);
   function put(h){flSet(fk,h);var q=$('sf-q'),r=$('sf-r');if(h===old||(q&&q.value)||(r&&r.innerHTML))return;box.innerHTML=h}
  function row(x){var o=x.a==uid?x.b:x.a,pr=p.find(function(q){return q.id==o})||{},n=pr.name||'',live=on.some(function(q){return q.id==o&&Date.now()-Date.parse(q.last_seen)<75000});
   var ok_=x.status=='accepted',inc=!ok_&&x.b==uid;
-  return'<div class="r"><span class="a'+(live?' on':'')+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small dir="ltr">@'+e(pr.username)+'</small><small>'+(ok_?(live?'متصل الآن':'غير متصل'):inc?'يريد مصادقتك':'بانتظار الموافقة')+'</small></span><span>'+(ok_?b('chat','مراسلة',o,1)+b('del','حذف',o):inc?b('acc','قبول',o,1)+b('del','رفض',o):b('del','إلغاء',o))+'</span></div>'}
+  if(ok_)return'<div class="r wa" data-s="chat" data-id="'+e(o)+'"><span class="a'+(live?' on':'')+'" data-av="'+e(o)+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small class="un" dir="ltr">@'+e(pr.username)+'</small><small class="pv">'+(live?'متصل الآن':'اضغط لبدء المحادثة')+'</small></span><span class="mt"><time></time><i></i></span></div>';
+  return'<div class="r"><span class="a'+(live?' on':'')+'" data-av="'+e(o)+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small dir="ltr">@'+e(pr.username)+'</small><small>'+(ok_?(live?'متصل الآن':'غير متصل'):inc?'يريد مصادقتك':'بانتظار الموافقة')+'</small></span><span>'+(ok_?b('chat','مراسلة',o,1)+b('del','حذف',o):inc?b('acc','قبول',o,1)+b('del','رفض',o):b('del','إلغاء',o))+'</span></div>'}
+ setTimeout(inbox);
  function sec(t,l,none){return l.length||none?'<div class="card"><h3>'+t+'</h3>'+(l.map(row).join('')||'<p>'+none+'</p>')+'</div>':''}
  if(mode=='chats')return put(head('المحادثات')+sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا محادثات بعد. أضيفي صديقاً من أيقونة البحث.'));
  put(head('المحادثة')+'<div class="card"><input id="sf-q" placeholder="ابحث بالاسم أو @username" autocapitalize="none">'+b('find','بحث','',1)+b('inv','دعوة صديق')+b('push','🔔 تفعيل إشعارات هذا الجهاز')+'<div id="sf-r"></div></div>'
@@ -145,6 +147,31 @@ async function home(){if(box)box.className='';setTimeout(applySide);
  +sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا أصدقاء بعد. أرسل دعوة أو ابحث بالاسم.')
  +sec('طلبات أرسلتها',f.filter(function(x){return x.status!='accepted'&&x.a==uid})))
   }
+/* قائمة المحادثات بأسلوب واتساب: آخر رسالة ووقتها وعدد غير المقروء */
+function seenKey(o){return'sf-seen-'+uid+'-'+o}
+function setSeen(o,id){try{if(id>+(localStorage.getItem(seenKey(o))||0))localStorage.setItem(seenKey(o),id)}catch(x){}}
+var inboxing=false;
+async function inbox(){
+ if(inboxing||!box||chat||document.hidden||!box.querySelector('.r.wa'))return;inboxing=true;
+ try{var r=await SB.from('messages').select('*').or('sender.eq.'+uid+',receiver.eq.'+uid).order('id',{ascending:false}).limit(300);if(r.error||!box||chat)return;
+  var rows=[].slice.call(box.querySelectorAll('.r.wa')),info={};
+  r.data.forEach(function(m){var o=m.sender==uid?m.receiver:m.sender,x=info[o]||(info[o]={last:m,got:[]});if(m.receiver==uid)x.got.push(m)});
+  rows.forEach(function(el){var o=el.dataset.id,x=info[o];if(!x){el._id=0;return}var seen=null;try{seen=localStorage.getItem(seenKey(o))}catch(z){}
+   /* أول مرة قبل تفعيل read_at: نعتبر القديم مقروءاً */
+   if(seen===null&&!('read_at' in x.last)){setSeen(o,x.last.id);seen=x.last.id}
+   var c=x.got.filter(function(m){return!m.read_at&&Date.parse(m.created_at)>Date.parse('2026-12-29T12:00:00Z')&&m.id>+(seen||0)}).length,m=x.last,d=new Date(m.created_at),now=new Date();
+   el._id=m.id;el.classList.toggle('new',c>0);
+   el.querySelector('.pv').textContent=(m.sender==uid?'أنت: ':'')+peek(m);
+   el.querySelector('time').textContent=d.toDateString()==now.toDateString()?d.toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('ar',{day:'numeric',month:'short'});
+   el.querySelector('.mt i').textContent=c?(c>99?'99+':c):''});
+  var sorted=rows.slice().sort(function(a,b){return(b._id||0)-(a._id||0)});
+  if(sorted.some(function(el,i){return el!==rows[i]}))sorted.forEach(function(el){el.parentNode.appendChild(el)})
+ }finally{inboxing=false}}
+setInterval(function(){inbox().catch(function(){})},4000);
+var waCss=document.createElement('style');waCss.textContent='#sf .r.wa{flex-wrap:nowrap;gap:12px;padding:10px 6px;border:0;border-radius:16px}#sf .r.wa+.r.wa{box-shadow:0 -1px 0 color-mix(in srgb,currentColor 9%,transparent)}#sf .r.wa .a{flex:none;width:52px;height:52px}#sf .r.wa .n{min-width:0;font-weight:600}#sf .r.wa .un{display:none}#sf .r.wa .pv{font-weight:400;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}#sf .r.wa .mt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:52px}#sf .r.wa time{font-size:.72em;color:var(--mut,#777)}#sf .r.wa i{font-style:normal;min-width:22px;height:22px;border-radius:11px;box-sizing:border-box;padding:0 6px;background:#25D366;color:#fff;font-size:.75em;font-weight:700;display:grid;place-items:center}#sf .r.wa i:empty{visibility:hidden}#sf .r.wa.new time{color:#1fa855;font-weight:700}#sf .r.wa.new .pv{color:inherit;font-weight:600}'
+/* إنشاء الحساب: خانات متساوية (خانة التاريخ في iOS تخرج عن العرض) */
++'#sf .au input,#sf .au select{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;height:50px;margin:0 0 10px;padding:0 18px;line-height:normal;text-align:right;border-radius:14px}#sf .au input[type=date]{-webkit-appearance:none;appearance:none}#sf .au input[type=date]::-webkit-date-and-time-value{text-align:right;margin:0}#sf .au label{display:block;text-align:right;font-size:.85em;color:var(--mut,#777);margin:0}#sf .au label input{margin-top:4px;color:var(--tx,#333);font-size:16px}#sf .au>button.p{height:50px;border-radius:14px}#sf .au .sf-avd{border:1px solid var(--bd,#8884);border-radius:14px;background:var(--bg,#fff);margin:0 0 4px;padding:0 12px}#sf .au .sf-avd summary{height:48px;line-height:48px;cursor:pointer;text-align:right}#sf .au .sf-avd .avg>small{display:none}';
+document.head.appendChild(waCss);
 /* المجموعات في ملف مستقل يُحمَّل عند أول فتح */
 function showGroups(){if(box)close();view='groups';render();window.scrollTo(0,0)}
 var urls={},STK=['🌸','🌷','🌿','🍀','🌙','⭐','☀️','🌈','❤️','🤍','💚','🥰','😂','🥺','😴','🤲','👏','💪','🎉','🎂','☕','📚','✨','🐱'];
@@ -160,7 +187,7 @@ async function info(){
  clearInterval(timer);var pf=ok(await SB.from('prefs').select('*').eq('peer',chat).maybeSingle())||{};P.pf=pf;
  var d=ok(await SB.from('messages').select('*').or('and(sender.eq.'+uid+',receiver.eq.'+chat+'),and(sender.eq.'+chat+',receiver.eq.'+uid+')').order('id',{ascending:false}).limit(200));P.all=d;
  var files=d.filter(function(m){return m.file&&m.fname!='__sticker'});
- box.className='';setTimeout(applySide);box.innerHTML='<div>'+b('toc','→ المحادثة')+'</div><div class="card" style="text-align:center"><span class="a big">'+e(P.n.charAt(0))+'</span><h2>'+e(P.n)+'</h2><div dir="ltr">'+e(P.un)+'</div><small>'+(P.live?'متصل الآن':'غير متصل')+'</small></div><div id="sf-m" role="status"></div>'
+ box.className='';setTimeout(applySide);box.innerHTML='<div>'+b('toc','→ المحادثة')+'</div><div class="card" style="text-align:center"><span class="a big" data-av="'+chat+'">'+e(P.n.charAt(0))+'</span><h2>'+e(P.n)+'</h2><div dir="ltr">'+e(P.un)+'</div><small>'+(P.live?'متصل الآن':'غير متصل')+'</small></div><div id="sf-m" role="status"></div>'
  +'<div class="card li">'+b('mute',pf.muted?'🔕 الإشعارات مكتومة (تشغيل)':'🔔 كتم الإشعارات')+'<label>🎨 خلفية المحادثة<input id="sf-wp" type="color" value="'+(lget('wp')||'#eef0e9')+'"></label>'+b('nowp','الخلفية الافتراضية')+'</div>'
  +'<div class="card"><h3>🔍 بحث في المحادثة</h3><input id="sf-s" placeholder="كلمة من الرسالة"><div id="sf-sr"></div></div>'
  +'<div class="card li"><h3>📎 الوسائط والملفات ('+files.length+')</h3>'+files.slice(0,30).map(function(m){return b('file','📄 '+e(m.fname),e(m.file))}).join('')+'</div>'
@@ -222,7 +249,7 @@ async function renew(tell){
   tell(r.error?'تعذّر الحفظ: '+r.error.message:'تم تسجيل هذا الجهاز ✓')
  }catch(x){tell('تعذّر التفعيل: '+x.message)}}
 function icon(p){return'<svg viewBox="0 0 24 24">'+p+'</svg>'}
-function chatHtml(n,un,live){return'<header>'+b('x','→')+'<button class="who" data-s="info"><span class="a'+(live?' on':'')+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small>'+(live?'متصل الآن':e(un))+'</small></span></button><button type="button" class="sdb" data-s="side" title="جانبية / ملء الشاشة" aria-label="جانبية أو ملء الشاشة">◧</button></header><div id="sf-m" role="status"></div><button id="sf-pin" data-s="jump" hidden></button><div id="sf-l"></div>'
+function chatHtml(n,un,live){return'<header>'+b('x','→')+'<button class="who" data-s="info"><span class="a'+(live?' on':'')+'" data-av="'+chat+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small>'+(live?'متصل الآن':e(un))+'</small></span></button><button type="button" class="sdb" data-s="side" title="جانبية / ملء الشاشة" aria-label="جانبية أو ملء الشاشة">◧</button></header><div id="sf-m" role="status"></div><button id="sf-pin" data-s="jump" hidden></button><div id="sf-l"></div>'
  +'<div id="sf-st" hidden><label class="add">＋<input id="sf-add" type="file" accept="image/*" hidden></label><span id="sf-my" style="display:contents"></span>'+'</div><div id="sf-ex" hidden><label>تُفتح الرسالة في<input id="sf-d" type="datetime-local"></label></div><div id="sf-ac" hidden></div><div id="sf-fn"></div>'
  +'<footer><button data-s="tg" data-id="sf-st" aria-label="ملصقات">'+icon('<circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9v1M15 9v1"/>')+'</button><label aria-label="إرفاق ملف">'+icon('<path d="M8 12l6-6a3 3 0 014 4l-8 8a5 5 0 01-7-7l8-8"/>')+'<input id="sf-f" type="file" hidden></label><button data-s="tg" data-id="sf-ex" aria-label="رسالة للمستقبل">'+icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+'</button><input id="sf-t" placeholder="رسالة…" maxlength="4000" enterkeyhint="send"><button class="p" data-s="send" aria-label="إرسال">'+icon('<path d="M20 4L3 11l7 3 3 7z"/>')+'</button></footer>'}
 async function load(){
@@ -233,6 +260,7 @@ async function load(){
  var l=$('sf-l');if(!l||chat!=o)return;var day='';
  var h=d.map(function(m){var dt=new Date(m.created_at),k=dt.toLocaleDateString('ar',{day:'numeric',month:'long'}),sep=k!=day?'<div class="day">'+(day=k)+'</div>':'',st=(m.body||'').indexOf('[s]')==0&&STK.indexOf(m.body.slice(3))>=0;
   return sep+'<div class="m'+(m.sender==uid?' me':'')+(st||m.fname=='__sticker'?' sk':'')+'" data-mid="'+m.id+'">'+(m.fwd?'<small class="fw">↪ مُعاد توجيهها</small>':'')+(m.reply_to?'<div class="qt">'+e(peek(d.find(function(q){return q.id==m.reply_to})))+'</div>':'')+(Date.parse(m.open_at)>Date.now()?'<small>⏳ تُفتح '+e(new Date(m.open_at).toLocaleString('ar'))+'</small><br>':'')+(urls[m.file]&&m.fname=='__sticker'?'<button class="got" data-s="keep" data-id="'+e(m.file)+'"><img src="'+e(urls[m.file])+'" alt="ملصق"></button>':urls[m.file]?'<a href="'+e(urls[m.file])+'" target="_blank" rel="noopener"><img src="'+e(urls[m.file])+'" alt="'+e(m.fname)+'"></a>':m.file?b('file','📎 '+e(m.fname),e(m.file)):'')+e(st?m.body.slice(3):m.body)+'<small class="tm">'+dt.toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})+''+(m.edited?' · معدّلة':'')+ticks(m)+(P.stars[m.id]?' ★':'')+(m.pinned?' 📌':'')+'</small>'+reacts(m)+'</div>'}).join('')||'<div class="day">ابدئي المحادثة</div>';
+ if(!document.hidden)d.forEach(function(m){if(m.sender==o)setSeen(o,m.id)});
  markRead(o,d).catch(function(x){console.warn(x)});
  if(l._h!==h){if(d.length&&l._last!==d[d.length-1].id&&d[d.length-1].sender==o)showTyping(false);var ty=$('sf-typing');l._h=h;l.innerHTML=h;drawPend();if(ty)l.appendChild(ty);var near=l._last!==(d.length&&d[d.length-1].id);l._last=d.length&&d[d.length-1].id;if(near)l.scrollTop=l.scrollHeight}MC[uid+o]={h:l._h,last:l._last};}
 var pend=[],queue=Promise.resolve(),pendUid=null;
@@ -336,7 +364,7 @@ async function click(ev){
  if(a=='find'){var q=$('sf-q').value.trim(),at=q.charAt(0)=='@';q=q.replace(/^@+/,'');if(q.length<2)return say('اكتب حرفين على الأقل');
   var like='%'+q.replace(/[%_\\]/g,'\\$&')+'%',seen={},found=[];
   for(var col of at?['username']:['username','name']){ok(await SB.from('profiles').select('id,name,username').ilike(col,like).neq('id',uid).limit(20)).forEach(function(x){if(!seen[x.id]){seen[x.id]=1;found.push(x)}})}
-  $('sf-r').innerHTML=found.map(function(x){return'<div class="r"><span class="a">'+e(x.name.charAt(0))+'</span><span class="n">'+e(x.name)+'<small dir="ltr">@'+e(x.username)+'</small></span>'+b('add','طلب صداقة',x.id,1)+'</div>'}).join('')||'لا نتائج';return}
+  $('sf-r').innerHTML=found.map(function(x){return'<div class="r"><span class="a" data-av="'+x.id+'">'+e(x.name.charAt(0))+'</span><span class="n">'+e(x.name)+'<small dir="ltr">@'+e(x.username)+'</small></span>'+b('add','طلب صداقة',x.id,1)+'</div>'}).join('')||'لا نتائج';return}
  if(a=='add'){var r2=await SB.from('friends').insert({a:uid,b:id});if(r2.error&&r2.error.code=='23505')return say('يوجد طلب أو صداقة بينكما مسبقاً');ok(r2);return home()}
  if(a=='acc'){ok(await SB.from('friends').update({status:'accepted'}).eq('a',id).eq('b',uid));return home()}
  if(a=='del'){ok(await SB.from('friends').delete().or('and(a.eq.'+uid+',b.eq.'+id+'),and(a.eq.'+id+',b.eq.'+uid+')'));return home()}
