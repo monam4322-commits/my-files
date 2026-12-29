@@ -122,6 +122,7 @@ var FL={},MC={};
 function flGet(k){if(FL[k])return FL[k];try{return localStorage.getItem(k)||''}catch(x){return''}}
 function flSet(k,h){FL[k]=h;try{localStorage.setItem(k,h)}catch(x){}}
 async function home(){if(box)box.className='';setTimeout(applySide);
+ if(!box)return;
  if(mode=='find')return appSearch();if(mode=='ntf')return ntfPage();
  if(typeof SB==='undefined'||!SB)return box.innerHTML=head('تعذّر الاتصال');
  if(mode=='reset')return newPw();
