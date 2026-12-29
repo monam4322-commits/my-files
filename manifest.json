@@ -6,15 +6,14 @@
   "display": "standalone",
   "background_color": "#F4EFE8",
   "theme_color": "#687F6E",
-  "orientation": "portrait-primary"
-}
-{
-  "name": "بُوصْلَتِي | My Compass",
-  "short_name": "بُوصْلَتِي",
-  "description": "جورنال شخصي وتخطيط رقمي هادئ",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#F4EFE8",
-  "theme_color": "#687F6E",
-  "orientation": "portrait-primary"
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "585x585",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "scope": "./"
 }
