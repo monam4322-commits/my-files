@@ -209,7 +209,7 @@ function peopleCols(d){return d.members.concat('').map(function(m){
   +cs.map(function(x){var l=d.lists.find(function(q){return q.id==x.list_id});return cardHtml(d,Object.assign({},x,{body:l?l.name:'',sub:1}))}).join('')+'</div>'
   +(W(d)&&d.lists.length?'<div class="addc"><input id="cm-p'+m+'" data-enter="padd" data-id="'+m+'" maxlength="200" enterkeyhint="done" placeholder="أضيفي مهمة"><button type="button" data-c="paddbtn" data-id="'+m+'" aria-label="إضافة مهمة">＋</button></div>':'')+'</section>'}).join('')}
 function boardHtml(d){
- return'<div class="bh"><button type="button" data-c="home" data-back aria-label="رجوع">→</button><h2>'+e(d.b.name)+'</h2>'+btn('team',d.members.slice(0,3).map(function(m){return av(d,m)}).join('')+(d.role=='owner'?' مشاركة':' الأعضاء'))+'</div><div class="tools">'+(W(d)&&d.lists.length&&V!='people'?btn('plus','＋ مهمة',d.lists[0].id,'new'):'')+'<input id="cm-q" type="search" placeholder="ابحثي عن مهمة" value="'+e(Q)+'">'+[['all','الكل'],['mine','مهامي'],['today','اليوم'],['late','متأخرة']].map(function(f){return'<button type="button" data-fl="'+f[0]+'">'+f[1]+'</button>'}).join('')+btn('view',V=='people'?'▦ حسب القوائم':'👥 حسب الأشخاص','')+btn('vision','🌟 الرؤية','')+btn('chat','💬 دردشة','')+btn('occ','🎉 المناسبات','')+btn('time','📅 الخط الزمني','')+'</div>'+(d.b.vision?btn('vision','🌟 '+e(d.b.vision),'','vs'):'')+'<div id="sf-m" role="status">'+(W(d)?'':'👁 مشاهدة فقط')+'</div>'
+ return'<div class="bh"><button type="button" data-c="home" data-back aria-label="رجوع">→</button><h2>'+e(d.b.name)+'</h2>'+btn('team',d.members.slice(0,3).map(function(m){return av(d,m)}).join('')+(d.role=='owner'?' مشاركة':' الأعضاء'))+btn('set','⚙️<span class="sr"> إعدادات</span>','')+'</div><div class="tools">'+(W(d)&&d.lists.length&&V!='people'?btn('plus','＋ مهمة',d.lists[0].id,'new'):'')+'<input id="cm-q" type="search" placeholder="ابحثي عن مهمة" value="'+e(Q)+'">'+[['all','الكل'],['mine','مهامي'],['today','اليوم'],['late','متأخرة']].map(function(f){return'<button type="button" data-fl="'+f[0]+'">'+f[1]+'</button>'}).join('')+btn('view',V=='people'?'▦ حسب القوائم':'👥 حسب الأشخاص','')+btn('vision','🌟 الرؤية','')+btn('chat','💬 دردشة','')+btn('occ','🎉 المناسبات','')+btn('time','📅 الخط الزمني','')+'</div>'+(d.b.vision?btn('vision','🌟 '+e(d.b.vision),'','vs'):'')+'<div id="sf-m" role="status">'+(W(d)?'':'👁 مشاهدة فقط')+'</div>'
  +summary(d)+'<div class="cols" data-hscroll data-sc="cols">'+(V=='people'?peopleCols(d):d.lists.map(function(l){var cs=d.cards.filter(function(c){return c.list_id==l.id});
   return'<section class="col" data-col="'+l.id+'"><h3><span>'+e(l.name)+' <small>'+cs.length+'</small></span>'+(W(d)?btn('plus','＋',l.id,'plus')+btn('lmenu','⋯',l.id):'')+'</h3><div class="kl" data-list="'+l.id+'" data-sc="'+l.id+'">'+cs.map(function(c){return cardHtml(d,c)}).join('')+'</div>'+(W(d)?'<div class="addc"><input id="cm-a'+l.id+'" data-enter="add" data-id="'+l.id+'" maxlength="200" enterkeyhint="done" placeholder="أضيفي بطاقة"><button type="button" data-c="addbtn" data-id="'+l.id+'" aria-label="إضافة بطاقة">＋</button></div>':'')+'</section>'}).join('')
  +(W(d)?'<section class="col"><input id="cm-l" data-enter="list" maxlength="60" enterkeyhint="done" placeholder="＋ قائمة جديدة"></section>':''))+'</div>'}
@@ -220,7 +220,12 @@ function team(d){var own=d.role=='owner',h='';
  if(own)h+='<section class="tm"><h3>🔗 رابط دعوة</h3><label>صلاحية المدعو'+roleSel('cm-sr',SR,'صلاحية الدعوة')+'</label>'+btn('mklink','إنشاء رابط','','p wide')
   +(LINK?'<input id="cm-ln" dir="ltr" readonly value="'+e(LINK)+'">'+btn('sharelink','⤴ مشاركة الرابط','','p wide')+'<small>صالح 7 أيام. كل من يملكه يستطيع الانضمام.</small>':'')+btn('revoke','إلغاء كل الروابط','','link')+'</section>';
  h+='<section class="tm"><h3>👥 الأعضاء ('+d.members.length+')</h3>'+d.members.map(function(m){var o=m==d.b.owner,ed=own&&!o;return'<div class="mrow">'+av(d,m)+'<span class="nm">'+e(who(d,m))+(ed?'':'<small>'+(o?'المالكة':RN[d.roles[m]])+'</small>')+'</span>'+(ed?roleSel('cm-r'+m,d.roles[m],'صلاحية '+who(d,m)).replace('<select','<select data-role="'+e(m)+'"')+btn('kick','✕',m,'x'):o?'<em>👑</em>':'')+'</div>'}).join('')+'</section>';
- return h+(own?'<section class="tm"><h3>＋ إضافة من أصدقائي</h3><div id="cm-fr">'+(FR||'…')+'</div></section><section class="tm"><h3>✎ اسم المجموعة</h3><input id="cm-bn" data-f="bname" maxlength="60" value="'+e(d.b.name)+'"></section>'+btn('delb','حذف المجموعة','','danger wide'):btn('leave','مغادرة المجموعة','','danger wide'))}
+ return h+(own?'<section class="tm"><h3>＋ إضافة من أصدقائي</h3><div id="cm-fr">'+(FR||'…')+'</div></section>':'')}
+function settings(d){if(d.role!='owner')return'<small>تعديل المجموعة لمالكتها فقط.</small>'+btn('leave','مغادرة المجموعة','','danger wide');var b=d.b;
+ return'<section class="tm"><h3>✎ اسم المجموعة</h3><input id="cm-bn" data-f="bname" maxlength="60" value="'+e(b.name)+'"></section>'
+ +'<section class="tm"><h3>🎨 لون المجموعة</h3><div style="display:flex;gap:8px;flex-wrap:wrap">'+COL.map(function(c){return'<button type="button" data-c="bcolor" data-id="'+c+'" aria-label="لون" style="width:36px;height:36px;border-radius:50%;padding:0;background:'+c+'!important;border:3px solid '+(b.color==c?'var(--tx)':'transparent')+'"></button>'}).join('')+'</div></section>'
+ +'<section class="tm"><h3>🖼 صورة الخلفية</h3><label class="upl">'+(b.bg?'تغيير الصورة':'اختيار صورة')+'<input type="file" accept="image/*" data-bg hidden></label>'+(b.bg?btn('nobg','إزالة الصورة',''):'')+'</section>'
+ +'<section class="tm"><h3>🌟 الرؤية</h3><textarea id="cm-vs" data-f="vision" maxlength="4000" placeholder="رؤية المجموعة أو أي نص">'+e(b.vision||'')+'</textarea></section>'+btn('delb','حذف المجموعة','','danger wide')}
 function roCard(d,c){var names=c.members.filter(function(m){return d.people[m]}).map(function(m){return who(d,m)}).join('، ');
  return img(c,'cvb')+'<h2 class="ro">'+e(c.title)+'</h2>'+(c.body?'<p class="ro">'+e(c.body)+'</p>':'')
  +(c.due?'<p>🕒 '+new Date(c.due+'T00:00').toLocaleDateString('ar',{day:'numeric',month:'long'})+(c.done?' ✓':'')+'</p>':'')+(names?'<p>👥 '+e(names)+'</p>':'')
@@ -276,6 +281,7 @@ function timeline(d){var last='',l=d.cards.filter(function(x){return x.due}).sor
  return l.map(function(x){var h=x.due!=last?'<small>'+new Date(x.due+'T00:00').toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'})+'</small>':'';last=x.due;return'<div class="tl">'+h+btn('card',(x.done?'✓ ':'')+e(x.title),x.id)+'</div>'}).join('')||'<small>أضيفي موعدًا لأي بطاقة لتظهر هنا.</small>'}
 function sheet(d){var c=card(),head,body;
  if(cid=='team'){head=d.role=='owner'?'المشاركة':'الأعضاء';body=team(d)}
+ else if(cid=='set'){head='إعدادات المجموعة';body=settings(d)}
  else if(cid=='vision'){head='الرؤية';body=vision(d)}
  else if(cid=='chat'){head='دردشة المجموعة';body=chat(d)}
  else if(cid=='occ'){head='مناسباتنا';body=occasions(d)}
@@ -326,7 +332,9 @@ async function addCard(inp,list,members){var title=inp.value.trim(),d=cur(),b=bi
  if(r.error){var f=$(inp.id);if(f&&!f.value)f.value=title;say('لم تُضف المهمة: '+r.error.message)}}
 async function act(a,id,el){var S=A.SB,d=cur(),c=card();
  if(a=='join'){var tx0=$('cm-j').value;blur();return join(tx0)}
- if(a!='open'&&a!='home'&&a!='close'&&a!='shade'&&a!='card'&&a!='team'&&a!='leave'&&a!='new'&&a!='chat'&&a!='time'&&a!='heroreset'&&a!='vision'&&a!='view'&&a!='side'&&a!='occ'&&!W(d))return;
+ if(a!='open'&&a!='home'&&a!='close'&&a!='shade'&&a!='card'&&a!='team'&&a!='leave'&&a!='new'&&a!='chat'&&a!='time'&&a!='heroreset'&&a!='vision'&&a!='view'&&a!='side'&&a!='occ'&&a!='set'&&!W(d))return;
+ if(a=='set'){blur();cid='set';return paint()}
+ if(a=='bcolor'){ok(await S.from('boards').update({color:id}).eq('id',bid));d.b.color=id;return paint()}
  if(a=='side'){blur();try{localStorage.setItem('sf-side',localStorage.getItem('sf-side')=='1'?'':'1')}catch(x){}paint();return down()}
  if(a=='occ'){blur();cid='occ';return paint()}
  if(a=='occadd'){var t=$('cm-ot').value.trim(),dt=$('cm-od').value,y=$('cm-oy').checked;if(!t||!dt)return say('اكتبي اسم المناسبة وتاريخها.');blur();
