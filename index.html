@@ -3259,7 +3259,7 @@ function supported(){return 'serviceWorker' in navigator&&'PushManager' in windo
 function say(t){msg=t;var el=document.getElementById('push-m');if(el)el.textContent=t}
 function key(){var s=VAPID_PUBLIC.replace(/-/g,'+').replace(/_/g,'/'),r=atob(s+'==='.slice((s.length+3)%4)),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
 async function on(){
-  if(!supported())return say('المتصفح لا يدعم الإشعارات. على الآيفون: أضف التطبيق إلى الشاشة الرئيسية وافتحه من أيقونته.');
+  if(!supported())return say((navigator.standalone?'حدّثي الآيفون إلى iOS 16.4 أو أحدث (الإعدادات ← عام ← تحديث البرنامج).':'احذفي أيقونة التطبيق، ثم افتحي الموقع في Safari واختاري: مشاركة ← إضافة إلى الشاشة الرئيسية، وافتحيه من الأيقونة الجديدة.'));
   if(!VAPID_PUBLIC)return say('لم يُضف مفتاح VAPID العام بعد.');
   if(!SB||!CU)return say('سجّل الدخول أولاً.');
   if(await Notification.requestPermission()!=='granted')return say('لم يُمنح إذن الإشعارات.');
@@ -4280,7 +4280,7 @@ html body #v .h2o .h2o-glass,.h2o-glass{width:104px;height:146px;flex:none;margi
   var main=document.querySelector('.main'),h=document.querySelector('header.hero h1');
   if(main&&h){var box=document.createElement('div');box.className='app-title';box.appendChild(h);main.prepend(box)}
   var img=document.getElementById('av');if(!img)return;
-  function mark(){img.parentNode.classList.toggle('ph',(img.getAttribute('src')||'').indexOf('data:image/svg+xml')===0||!img.getAttribute('src'))}
+  function mark(){img.parentNode.classList.toggle('ph',(img.getAttribute('src')||'').indexOf('data:image/svg+xml,')===0||!img.getAttribute('src'))}
   new MutationObserver(mark).observe(img,{attributes:true,attributeFilter:['src']});mark();
 })();
 </script>
@@ -4862,23 +4862,10 @@ if(view=='watch'||view=='books')render();
 html body.wg-edit #v#v>[data-key]:not(.rzing){animation:jig-all .16s ease-in-out infinite alternate!important}
 @keyframes jig-all{from{rotate:-.35deg}to{rotate:.35deg}}
 </style>
-<script>
-/* الرئيسية: تظهر الودجتات بعد استقرار أماكنها */
-(function(){
-var v=document.getElementById('v'),last=null,t=0;if(!v)return;
-function hold(){clearInterval(t);v.style.transition='none';v.style.opacity='0';
-  var prev='',same=0,start=Date.now();
-  t=setInterval(function(){
-    var now=[].map.call(v.children,function(c){return c.offsetTop+':'+c.offsetLeft+':'+c.offsetHeight}).join();
-    same=now===prev?same+1:0;prev=now;var age=Date.now()-start;
-    if((same>=3&&age>350)||age>1800){clearInterval(t);v.style.transition='opacity .18s';v.style.opacity=''}},100)}
-var r=render;render=function(){var enter=view!==last;last=view;r.apply(this,arguments);if(enter){if(view==='home')hold();else{clearInterval(t);v.style.opacity=''}}};
-if(view==='home'){last=view;hold()}
-})();
-</script>
-<script src="./social.js?v=50"></script>
+
+<script src="./social.js?v=51"></script>
 <script src="./community.js?v=21"></script>
-<script src="./avatars.js?v=4"></script>
+<script src="./avatars.js?v=5"></script>
 <script>
 /* أي تاريخ يُضاف في التطبيق يظهر في التقويم كموعد عادي قابل للتعديل والحذف */
 (function(){
