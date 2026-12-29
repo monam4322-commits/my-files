@@ -165,6 +165,12 @@ function vision(d){var own=d.role=='owner',b=d.b;
 async function setBg(file){var id=bid,d=cur();if(!d||!file)return;say('جارٍ رفع الصورة…');
  var old=d.b.bg,path=id+'/bg-'+Date.now()+'.jpg';ok(await A.SB.storage.from(BK).upload(path,await shrink(file),{contentType:'image/jpeg'}));
  var r=await A.SB.from('boards').update({bg:path}).eq('id',id);if(r.error){drop(path);ok(r)}drop(old);await loadBoard()}
+css.textContent+=`:is(.cmx,#sf).cm .gc{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px 12px;width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border:1px solid var(--bd);border-inline-start:5px solid var(--g);border-radius:16px;background:color-mix(in srgb,var(--g) 9%,var(--card));color:var(--tx);font:inherit;text-align:start;cursor:pointer;box-shadow:var(--sh);transition:transform .15s}
+:is(.cmx,#sf).cm .gc:active{transform:scale(.97)}:is(.cmx,#sf).cm .gc:focus-visible{outline:2px solid var(--g);outline-offset:2px}@media(hover:hover){:is(.cmx,#sf).cm .gc:hover{transform:translateY(-2px)}}
+:is(.cmx,#sf).cm .gi{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--g);color:#fff;font-size:1.3em;font-weight:700}
+:is(.cmx,#sf).cm .gt b{display:block;font-size:1.05em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:is(.cmx,#sf).cm .gt small{display:block;color:var(--mut);font-size:.78em}
+:is(.cmx,#sf).cm .gp{font-weight:700}:is(.cmx,#sf).cm .ga{font-size:1.5em;color:var(--mut)}
+:is(.cmx,#sf).cm .gb{grid-column:1/-1;height:8px;border-radius:9px;background:color-mix(in srgb,var(--g) 22%,var(--card));overflow:hidden}:is(.cmx,#sf).cm .gb i{display:block;height:100%;background:var(--g);border-radius:9px}`;
 function wcard(title,body,cls){return'<div class="c cmx cm'+(cls?' '+cls:'')+'"><h2>'+title+'</h2>'+body+'</div>'}
 function boardsHtml(){
  var head='<div id="sf-m" role="status"></div>';
@@ -172,8 +178,8 @@ function boardsHtml(){
  var l=D.boards,cs=D.peek||[],t=day(),open=cs.filter(function(x){return!isDone(x,D.pl)}),late=open.filter(function(x){return x.due&&x.due<t}),done=cs.length-open.length,
  names={};(l||[]).forEach(function(b){names[b.id]=b.name});
  function stat(i,ic,label,v){return'<div style="--k:'+TINT[i]+'"><i>'+ic+'</i>'+label+'<b>'+(l?v:'…')+'</b></div>'}
- var prj=(l||[]).map(function(b){var x=cs.filter(function(v){return v.board_id==b.id}),p=x.length?Math.round(x.filter(function(v){return isDone(v,D.pl)}).length/x.length*100):0;
-  return'<button type="button" class="row" data-c="open" data-id="'+b.id+'"><span class="n">'+e(b.name)+'</span><span class="track"><i style="width:'+p+'%;background:'+e(b.color)+'"></i></span><small>'+p+'%</small></button>'}).join('');
+ var prj=(l||[]).map(function(b){var x=cs.filter(function(v){return v.board_id==b.id}),n=x.filter(function(v){return isDone(v,D.pl)}).length,p=x.length?Math.round(n/x.length*100):0,m=(D.mm||[]).filter(function(v){return v.board_id==b.id}).length;
+  return'<button type="button" class="gc" data-c="open" data-id="'+b.id+'" style="--g:'+e(b.color||COL[0])+'"><span class="gi">'+e(Array.from(String(b.name).trim())[0]||'؟')+'</span><span class="gt"><b>'+e(b.name)+'</b><small>👥 '+m+' · '+(x.length?'✓ '+n+' من '+x.length+' مهام':'لا مهام بعد')+'</small></span><span class="gp">'+p+'%</span><span class="ga">‹</span><span class="gb"><i style="width:'+p+'%"></i></span></button>'}).join('');
  var dl=open.filter(function(x){return x.due&&names[x.board_id]}).sort(function(a,b){return a.due<b.due?-1:1}).slice(0,5).map(function(x){var d=new Date(x.due+'T00:00');
   return'<button type="button" class="row" data-c="open" data-id="'+x.board_id+'"><span class="dt'+(x.due<t?' late':'')+'"><small>'+d.toLocaleDateString('ar',{month:'short'})+'</small><b>'+d.getDate()+'</b></span><span class="n">'+e(x.title)+'<small>'+(x.due<t?'متأخرة · ':'')+e(names[x.board_id])+'</small></span></button>'}).join('');
  var people=(D.mm||[]).map(function(x){return x.user_id}).filter(function(v,i,a){return a.indexOf(v)==i}).slice(0,6).map(function(id){var n=(D.mm||[]).filter(function(x){return x.user_id==id}).length;return'<div class="row">'+face(id)+'<span class="n">'+e(nm(id))+'</span><small>'+n+' مجموعة</small></div>'}).join('');
