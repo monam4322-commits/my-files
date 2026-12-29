@@ -1126,12 +1126,19 @@ var next=readJ(KEY+':u:'+(id||'guest'));
 try{
 if(!old&&id&&!next){m.uid=id;delete m.base;localStorage.setItem(META,JSON.stringify(m))}
 else{
-localStorage.setItem(KEY+':u:'+(old||'guest'),JSON.stringify({s:OWN===old?S:readJ(KEY),m:m,pre:localStorage.getItem(PRE)}));
+/* ننقل البيانات بدل نسخها، حتى لا يحتاج التبديل ضعف المساحة */
+var ko=KEY+':u:'+(old||'guest'),kn=KEY+':u:'+(id||'guest'),keys=[KEY,META,PRE,ko,kn],was=keys.map(function(k){return localStorage.getItem(k)});
+var snap={s:OWN===old?S:readJ(KEY),m:m,pre:was[2]};
 next=next||{s:fresh(),m:{}};next.m.uid=id;
+try{
+[KEY,META,PRE,kn].forEach(function(k){localStorage.removeItem(k)});
 localStorage.setItem(KEY,JSON.stringify(next.s));
 localStorage.setItem(META,JSON.stringify(next.m));
-if(next.pre)localStorage.setItem(PRE,next.pre);else localStorage.removeItem(PRE);
-localStorage.removeItem(KEY+':u:'+(id||'guest'));
+if(next.pre)try{localStorage.setItem(PRE,next.pre)}catch(q){console.warn(q)}
+try{localStorage.setItem(ko,JSON.stringify(snap))}
+catch(q){delete snap.pre;try{localStorage.setItem(ko,JSON.stringify(snap))}
+catch(q2){if(!old||m.dirty)throw q2;localStorage.removeItem(ko)/* محفوظة في السحابة */}}
+}catch(x){keys.forEach(function(k){localStorage.removeItem(k)});keys.forEach(function(k,i){if(was[i]!==null)localStorage.setItem(k,was[i])});throw x}
 S=next.s}
 }catch(e){alert(tt('تعذّر تبديل الحساب: مساحة التخزين ممتلئة.'));return false}
 OWN=id;SY.gen++;BF=null;BQ='';BR='';BN++;MF=null;MQ='';MR='';MN++;clearTimeout(SY.t);SY.msg='';SY.note='';return true}
