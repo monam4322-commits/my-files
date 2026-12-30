@@ -422,7 +422,7 @@ function bind(el){
   if(f=='bname'){if(v)A.SB.from('boards').update({name:v}).eq('id',bid).then(function(r){ok(r);cur().b.name=v});return}
   if(f=='title'&&!v)return;var o={};o[f]=f=='due'?v||null:v;var c=card();if(!c)return;
   if(f=='list_id')o.pos=next(cur().cards.filter(function(q){return q.list_id==v}));
-  setTimeout(function(){patch(o,c).catch(function(z){say('تعذّر الحفظ: '+z.message)})},0)});
+  setTimeout(function(){patch(o,c).catch(function(z){say('تعذر الحفظ: '+z.message)})},0)});
  el.addEventListener('input',function(ev){if(ev.target.id=='cm-b')grow();if(ev.target.id=='cm-q'){Q=ev.target.value;filt()}});
  el.addEventListener('click',function(ev){var f=ev.target.closest('[data-fl]');if(f){FL=f.dataset.fl;filt()}});
  var y0=null,sh=null;
