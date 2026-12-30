@@ -1621,7 +1621,7 @@ function wxSheet(edit){
       else if(o===edit){if(edit.id&&c.sz!==(edit.sz||'m'))wxSize(edit.id,c.sz);Object.assign(edit,c)}
     else{var w=Object.assign({},o,c,{id:'w'+Date.now().toString(36)});S.widgets=S.widgets||{};(S.widgets[pg()]=S.widgets[pg()]||[]).push(w);first=w.id}
     if(first)l.order=[first].concat(keys().filter(function(k){return k!==first}));
-    g.close();save();render();if(first)window.scrollTo(0,0)})}
+    g.close();save();render()})}
 /* ---------- ويدجت الساعة والمؤقّت ---------- */
 (function(){var X={'الساعة':['Clock','Saat'],'المؤقّت':['Timer','Zamanlayıcı'],'ابدأ':['Start','Başlat'],'إيقاف':['Pause','Duraklat'],'استئناف':['Resume','Sürdür'],'إعادة':['Reset','Sıfırla'],'دقيقة':['min','dk'],'انتهى الوقت':['Time is up','Süre doldu'],'دقائق مخصّصة':['Custom minutes','Özel dakika']};
 Object.keys(X).forEach(function(k){if(!I18N.en[k])I18N.en[k]=X[k][0];if(I18N.tr&&!I18N.tr[k])I18N.tr[k]=X[k][1]});
