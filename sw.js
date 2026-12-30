@@ -1,4 +1,4 @@
-const C='compass-v11';
+const C='compass-v14';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(
   caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&/^compass-v\d/.test(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
