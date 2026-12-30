@@ -250,7 +250,7 @@ function edit(d,c){var done=c.checklist.filter(function(x){return x.d}).length;
  +'<h3>القائمة</h3><select id="cm-mv" data-f="list_id">'+d.lists.map(function(l){return'<option value="'+l.id+'"'+(l.id==c.list_id?' selected':'')+'>'+e(l.name)+'</option>'}).join('')+'</select>'
  +'<h3>الملصقات</h3><div class="pick">'+LB.map(function(col,i){return'<button type="button" aria-label="ملصق '+(i+1)+'" class="lb'+(c.labels.indexOf(i)>=0?' on':'')+'" style="--c:'+col+'" data-c="label" data-id="'+i+'"></button>'}).join('')+'</div>'
  +'<h3>الأعضاء</h3><div class="pick">'+d.members.map(function(m){return btn('mem',e(who(d,m)),m,c.members.indexOf(m)>=0?'on':'')}).join('')+'</div>'
- +'<h3>الموعد</h3><input id="cm-d" type="date" data-f="due" value="'+e(c.due)+'">'+(c.due?btn('done',c.done?'✓ منجزة':'تعليم كمنجزة',''):'')
+ +'<h3>الموعد</h3><input id="cm-d" type="date" data-f="due" value="'+e(c.due)+'">'+(c.due?btn('nodue','✕ إزالة التاريخ')+btn('done',c.done?'✓ منجزة':'تعليم كمنجزة',''):'')
  +'<h3>قائمة المهام</h3>'+(c.checklist.length?'<div class="bar"><i style="width:'+Math.round(done/c.checklist.length*100)+'%"></i></div>':'')+c.checklist.map(function(x,i){return'<div class="ck'+(x.d?' done':'')+'">'+btn('tick',x.d?'☑':'☐',i)+'<span>'+e(x.t)+'</span>'+btn('untick','✕',i)+'</div>'}).join('')+'<input id="cm-ck" data-enter="ck" maxlength="200" placeholder="＋ مهمة (ثم إدخال)">'
  +'<h3>التعليقات</h3>'+comments(d,c)+'<input id="cm-cm" data-enter="com" maxlength="1000" enterkeyhint="send" placeholder="اكتبي تعليقاً…">'
  +btn('delc','حذف البطاقة','')}
@@ -391,7 +391,8 @@ async function act(a,id,el){var S=A.SB,d=cur(),c=card();
   var again=$(key);if(again&&a!='list')again.focus();return}
  if(a=='label'){var i=+id;return patch({labels:c.labels.indexOf(i)>=0?c.labels.filter(function(x){return x!=i}):c.labels.concat(i)})}
  if(a=='mem')return patch({members:c.members.indexOf(id)>=0?c.members.filter(function(x){return x!=id}):c.members.concat(id)});
- if(a=='done')return patch({done:!c.done});
+ if(a=='nodue')return patch({due:null});
+  if(a=='done')return patch({done:!c.done});
  if(a=='tick')return patch({checklist:c.checklist.map(function(x,i){return i==id?{t:x.t,d:!x.d}:x})});
  if(a=='untick')return patch({checklist:c.checklist.filter(function(x,i){return i!=id})});
  if(a=='delc'){if(!confirm('حذف البطاقة؟'))return;ok(await S.from('board_cards').delete().eq('id',cid));drop(c.cover);cid=null;return loadBoard()}
