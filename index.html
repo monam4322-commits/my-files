@@ -764,7 +764,7 @@ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 function azTap(el){var stale=S.adhD!=fmt(new Date()),c=adToday(),t=el.dataset.t,x=AD[t].filter(function(y){return y.id==el.dataset.id})[0];
 if(adDone(c,x))return;c[x.id]=(c[x.id]||0)+1;var dn=adDone(c,x);
 if([AD.morning,AD.evening,AD.sleep].some(function(l){return l.every(function(y){return adDone(c,y)})})){var td=fmt(new Date());S.hlog[td]=S.hlog[td]||{};S.hlog[td].a=1}
-['morning','evening','sleep'].forEach(function(n){if(AD[n].every(function(y){return adDone(c,y)})){var d=fmt(new Date());S.ntfDone=S.ntfDone&&S.ntfDone.d===d?S.ntfDone:{d:d};S.ntfDone[n]=1}});
+['morning','evening','sleep'].forEach(function(n){if(AD[n].filter(function(y){return adDone(c,y)}).length>=(n==='sleep'?AD[n].length:Math.ceil(AD[n].length/2))){document.querySelectorAll('#ntf-bar [data-n="'+n+'"]').forEach(function(b){b.remove()});if(navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){return r.getNotifications({tag:n})}).then(function(l){l.forEach(function(x){x.close()})});var d=fmt(new Date());S.ntfDone=S.ntfDone&&S.ntfDone.d===d?S.ntfDone:{d:d};S.ntfDone[n]=1}});
 if(navigator.vibrate)navigator.vibrate(dn?[25,40,25]:12);
 save();if(stale){render();return}
 var k=el.closest('.dhk');k.querySelector('.dhk-badge').textContent=c[x.id]+'/'+x.n;k.querySelector('.dhk-prog i').style.width=Math.round(c[x.id]/x.n*100)+'%';
@@ -3286,7 +3286,7 @@ async function off(){
   say('أُوقفت الإشعارات على هذا الجهاز.');
 }
 var prev=vSettings;
-vSettings=function(){return prev()+'<div class="c"><h2>🔔 إشعارات المواعيد</h2><p class="m">تنبيه قبل الموعد بنصف ساعة، والمناسبات بلا وقت الساعة 9 صباحاً.</p><div class="add"><button class="btn" data-push="on">تفعيل</button><button class="btn g" data-push="off">إيقاف</button></div><div class="m" id="push-m">'+msg+'</div></div>'};
+vSettings=function(){return prev()};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-push]');if(b)(b.dataset.push=='on'?on():off()).catch(function(x){say('خطأ: '+x.message)})});
 })();
 </script>
@@ -3970,9 +3970,9 @@ function items(now,td){
     /* عند فتح التطبيق متأخراً يُرسل أقرب تذكير فائت مرة واحدة */
     var due=c.leads.filter(function(m){var t=it.when-m*6e4;return t<=now&&now-t<36e5}).sort(function(a,b){return a-b});
     if(!due.length)return;
-    var m=due[0];if(once(it.id+'|'+m+'|'+it.when)){var msg='⏰ '+it.name+' — '+it.info;notify(msg,it.id);banner(it.id,msg,'تم')}});
+    var m=due[0];if(!(cfg().off||{}).appt&&once(it.id+'|'+m+'|'+it.when)){var msg='⏰ '+it.name+' — '+it.info;notify(msg,it.id);banner(it.id,msg,'تم')}});
   if(new Date().getHours()>=9){var late=[];Object.keys(S.lists||{}).forEach(function(k){if(!k.indexOf('d:')&&k.slice(2)<td)(S.lists[k]||[]).forEach(function(x){if(!x.d)late.push(x.t)})});
-    if(late.length&&once('late|'+td)){var msg='📌 مهام مؤجلة ('+late.length+'): '+late.slice(0,3).join('، ');notify(msg,'late');banner('late',msg,'تم')}}
+    if(!(cfg().off||{}).late&&late.length&&once('late|'+td)){var msg='📌 مهام مؤجلة ('+late.length+'): '+late.slice(0,3).join('، ');notify(msg,'late');banner('late',msg,'تم')}}
 }
 /* الأذكار كل ساعة والورد كل 4 ساعات، حتى الإكمال */
 var REP=[['morning','🌅 أذكار الصباح',7,15,1],['evening','🌇 أذكار المساء',15,22,1],['sleep','🌙 أذكار قبل النوم',22,24,1],['wird','📖 الورد اليومي',7,22,4]];
@@ -3980,10 +3980,10 @@ function complete(k,td){S.ntfDone=S.ntfDone&&S.ntfDone.d===td?S.ntfDone:{d:td};S
 function finished(k,td){
   if(S.ntfDone&&S.ntfDone.d===td&&S.ntfDone[k])return true;
   if(k==='wird')return !!(S.hlog[td]||{}).q;
-  return S.adhD===td&&AD[k]&&AD[k].every(function(x){return (S.adh[x.id]||0)>=x.n})}
+  return S.adhD===td&&AD[k]&&AD[k].filter(function(x){return (S.adh[x.id]||0)>=x.n}).length>=(k==='morning'||k==='evening'?Math.ceil(AD[k].length/2):AD[k].length)}
 function repeats(td){
   var h=new Date().getHours();
-  REP.forEach(function(r){var k=r[0];
+  REP.forEach(function(r){var k=r[0];if((cfg().off||{})[k]){unbanner(k);return}
     var fin=finished(k,td);
     /* يُسجَّل الإكمال في البيانات المزامَنة ليعرفه الخادم */
     if(fin&&!(S.ntfDone&&S.ntfDone.d===td&&S.ntfDone[k])){S.ntfDone=S.ntfDone&&S.ntfDone.d===td?S.ntfDone:{d:td};S.ntfDone[k]=1;save()}
@@ -4013,11 +4013,13 @@ window.ringTimer=function(){
   play(cfg().tone);notify('⏱ انتهى المؤقت','timer');banner('timer','⏱ انتهى المؤقت','إيقاف',function(){if(stopT)stopT()})};
 /* بطاقة الإعدادات */
 var prev=vSettings;vSettings=function(){var c=cfg();return prev()+'<div class="c ntf-card"><h2>🔔 الإشعارات والرنّات</h2>'
-  +'<label><input type="checkbox" data-ntf="on"'+(c.on?' checked':'')+'>تشغيل التذكيرات</label> <button type="button" data-ntf="perm">السماح بالإشعارات</button><h3>توقيت التذكير</h3>'
+  +'<label><input type="checkbox" data-ntf="on"'+(c.on?' checked':'')+'>تشغيل التذكيرات</label> <button type="button" data-ntf="perm">السماح بالإشعارات</button><h3>أنواع التذكيرات</h3>'
+  +[['msg','رسائل المحادثة'],['appt','المواعيد والمناسبات'],['late','المهام المؤجلة'],['morning','أذكار الصباح'],['evening','أذكار المساء'],['sleep','أذكار النوم'],['wird','الورد القرآني']].map(function(x){return '<label style="display:block"><input type="checkbox" data-ntf="type" value="'+x[0]+'"'+((c.off||{})[x[0]]?'':' checked')+'> '+x[1]+'</label>'}).join('')
+  +'<h3>إشعارات المحادثة والإشعارات والتطبيق مغلق</h3><button type="button" class="btn" data-push="on">تفعيل</button> <button type="button" class="btn g" data-push="off">إيقاف</button><div class="m" id="push-m"></div><h3>توقيت التذكير</h3>'
   +LEADS.map(function(l){return '<label><input type="checkbox" data-ntf="lead" value="'+l[0]+'"'+(c.leads.indexOf(l[0])>-1?' checked':'')+'>'+l[1]+'</label>'}).join('')
   +'<h3>رنّة المؤقت</h3><select data-ntf="tone">'+Object.keys(TONES).map(function(k){return '<option value="'+k+'"'+(c.tone===k?' selected':'')+'>'+TONES[k][0]+'</option>'}).join('')+'</select> <button type="button" data-ntf="test">تجربة</button></div>'};
 document.addEventListener('change',function(e){var t=e.target,a=t.dataset.ntf,c;if(!a)return;c=cfg();
-  if(a==='on')c.on=t.checked;else if(a==='tone'){c.tone=t.value;play(c.tone)}else if(a==='lead'){var v=+t.value;c.leads=c.leads.filter(function(m){return m!==v});if(t.checked)c.leads.push(v)}
+  if(a==='type'){c.off=c.off||{};c.off[t.value]=!t.checked}else if(a==='on')c.on=t.checked;else if(a==='tone'){c.tone=t.value;play(c.tone)}else if(a==='lead'){var v=+t.value;c.leads=c.leads.filter(function(m){return m!==v});if(t.checked)c.leads.push(v)}
   if(!c.on)document.querySelectorAll('#ntf-bar>div').forEach(function(d){d.remove()});save();tick()});
 document.addEventListener('click',function(e){var b=e.target.closest('button[data-ntf]');if(!b)return;
   if(b.dataset.ntf==='test')play(cfg().tone);
@@ -4899,8 +4901,8 @@ html body.wg-edit #v#v>[data-key]:not(.rzing){animation:jig-all .16s ease-in-out
  ['click','change','keydown'].forEach(function(t){document.addEventListener(t,function(e){if(t==='keydown'&&e.key!=='Enter')return;hold(e)},true)});
 })();
 </script>
-<script src="./social.js?v=52"></script>
-<script src="./community.js?v=23"></script>
+<script src="./social.js?v=54"></script>
+<script src="./community.js?v=24"></script>
 <script src="./avatars.js?v=9"></script>
 <script>
 /* أي تاريخ يُضاف في التطبيق يظهر في التقويم كموعد عادي قابل للتعديل والحذف */
