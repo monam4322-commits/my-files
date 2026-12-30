@@ -1018,7 +1018,7 @@ ks.forEach(function(k){r+='<button class="en-i" data-a="go" data-d="'+k+'"><b>'+
 return navH('day')+card(tt('صفحة اليوم'),'<textarea id="note" rows="9" placeholder="'+tt('اكتبي بحرية: ماذا حدث؟ ماذا تعلمتِ؟ بماذا أنتِ ممتنة؟')+'">'+esc(S.notes[ds]||'')+'</textarea>')+card(tt('صفحات سابقة'),r||'<div class="m">'+tt('لا توجد صفحات أخرى بعد')+'</div>')}
 function vLib(g,arr,lab){return pills(g,arr)+card(lab[P[g]],listH('lib:'+P[g],1))}
 function vSettings(){var s=S.set,g=function(k){var e=document.getElementById(k);return esc(s[k]||(e?e.textContent:''))},tf=s.tf||"'Reem Kufi'";
-return syCard()+card('🌐 '+tt('اللغة / Language'),'<div class="seg">'+opt('lang','ar','العربية')+opt('lang','en','English')+opt('lang','tr','Türkçe')+'</div>')+card(tt('العنوان والاسم'),'<label>'+tt('عنوان الدفتر')+' ('+tt('عربي')+')</label><input data-sk="tAr" value="'+g('tAr')+'"><label>'+tt('عنوان الدفتر')+' ('+tt('إنجليزي')+')</label><input data-sk="tEn" dir="ltr" value="'+g('tEn')+'"><label>'+tt('الاسم')+' ('+tt('عربي')+')</label><input data-sk="nAr" value="'+g('nAr')+'"><label>'+tt('الاسم')+' ('+tt('إنجليزي')+')</label><input data-sk="nEn" dir="ltr" value="'+g('nEn')+'"><label>'+tt('خط العنوان العربي فقط')+'</label><select id="tf">'+FO.map(function(o){return '<option value="'+o[0]+'"'+(o[0]==tf?' selected':'')+'>'+o[1].replace(/\((.*)\)/,function(_,v){return '('+tt(v)+')'})+'</option>'}).join('')+'</select>')
+return syCard()+card('🌐 '+tt('اللغة / Language'),'<div class="seg">'+opt('lang','ar','العربية')+opt('lang','en','English')+opt('lang','tr','Türkçe')+'</div>')+card(tt('العنوان والاسم'),'<label>'+tt('عنوان الدفتر')+' ('+tt('عربي')+')</label><input data-sk="tAr" value="'+g('tAr')+'"><label>'+tt('عنوان الدفتر')+' ('+tt('إنجليزي')+')</label><input data-sk="tEn" dir="ltr" value="'+g('tEn')+'"><label>'+tt('الاسم')+' ('+tt('عربي')+')</label><input data-sk="nAr" value="'+g('nAr')+'"><label>'+tt('الاسم')+' ('+tt('إنجليزي')+')</label><input data-sk="nEn" dir="ltr" value="'+g('nEn')+'"><label>'+tt('خط العنوان')+'</label><select id="tf">'+FO.map(function(o){return '<option value="'+o[0]+'"'+(o[0]==tf?' selected':'')+'>'+o[1].replace(/\((.*)\)/,function(_,v){return '('+tt(v)+')'})+'</option>'}).join('')+'</select>')
 +card(tt('خط النصوص'),'<div class="seg">'+opt('font','modern',tt('عصري'))+opt('font','classic',tt('كلاسيكي'))+'</div>')
 +card(tt('حجم النص'),'<div class="seg">'+opt('size','0.9',tt('صغير'))+opt('size','1',tt('متوسط'))+opt('size','1.15',tt('كبير'))+'</div>')
 +card(tt('نسخة احتياطية'),'<p class="m">'+tt('بياناتك محفوظة في متصفح هذا الجهاز، وتُزامَن مع حسابك عند تسجيل الدخول. انسخي النص واحفظيه في مكان آمن، ولصقيه هنا لاستعادة بياناتك.')+'</p><textarea id="bk" rows="3"></textarea><div class="add"><button class="btn" data-a="ex">'+tt('تجهيز النسخة')+'</button><button class="btn g" data-a="im">'+tt('استيراد')+'</button></div><div class="m" id="bm"></div>')}
@@ -1540,7 +1540,7 @@ function gallery(){
     else if(o.show){delete lx.hide[o.show];first=o.show}
     else{o.id='w'+Date.now().toString(36);S.widgets=S.widgets||{};(S.widgets[pg()]=S.widgets[pg()]||[]).push(o);first=o.id}
     if(first)lx.order=[first].concat(keys().filter(function(k){return k!==first}));
-    g.close();save();render();if(first)window.scrollTo(0,0);var n=document.createElement('div');n.id='cal-undo';n.setAttribute('role','status');n.textContent='✓ '+tt('أضيفت');document.body.appendChild(n);setTimeout(function(){n.remove()},1800)};
+    g.close();save();render();var n=document.createElement('div');n.id='cal-undo';n.setAttribute('role','status');n.textContent='✓ '+tt('أضيفت');document.body.appendChild(n);setTimeout(function(){n.remove()},1800)};
   g.showModal();g.focus({preventScroll:true})}
 /* ---------- معرض الويدجت v2: قائمة + أحجام + تصاميم + ألوان ---------- */
 (function(){var X={'تخصيص الألوان':['Customize colors','Renkler'],'المظهر والخلفية':['Theme','Tema'],'صغير':['Small','Küçük'],'متوسط':['Medium','Orta'],'كبير':['Large','Büyük'],'كلاسيكي':['Classic','Klasik'],'وسط':['Centered','Ortalı'],'شريط':['Banner','Şerit'],'رقمي':['Digital','Dijital'],'عقارب':['Analog','Analog'],'فاتح':['Card','Kart'],'ملوّن':['Tinted','Renkli'],'ممتلئ':['Solid','Dolu'],'متدرّج':['Gradient','Geçişli'],'حفظ':['Save','Kaydet']};
@@ -4294,7 +4294,7 @@ html body #v .h2o .h2o-glass,.h2o-glass{width:104px;height:146px;flex:none;margi
 <style>
 .app-title{display:flex;justify-content:center;padding:44px 8px 2px}
 html body .app-title h1{display:inline-flex;align-items:center;gap:10px;margin:0;font-size:1.15rem!important;font-weight:400;line-height:1.7;color:var(--tx)}
-.app-title h1 *{color:inherit!important}.app-title .ar,.app-title .en{font-family:'Amiri',serif!important;font-size:1.15em!important;font-weight:700!important;letter-spacing:0;line-height:1.7;opacity:1}.app-title .dv{display:inline-block;width:1px;height:1.1em;overflow:hidden;background:currentColor;opacity:.3}
+.app-title h1 *{color:inherit!important}.app-title .ar,.app-title .en{font-family:var(--tf,'Amiri'),serif!important;font-size:1.15em!important;font-weight:700!important;letter-spacing:0;line-height:1.7;opacity:1}.app-title .dv{display:inline-block;width:1px;height:1.1em;overflow:hidden;background:currentColor;opacity:.3}
 html[data-theme="loam"] body .app-title h1{color:var(--mc-card-soft)}html[data-theme="loam-inv"] body .app-title h1{color:#1D1E16}
 header.hero .av span.ph{position:relative;background:color-mix(in srgb,var(--ac) 16%,var(--card))!important}
 header.hero .av span.ph img{opacity:0}
@@ -4870,6 +4870,35 @@ html body.wg-edit #v#v>[data-key]:not(.rzing){animation:jig-all .16s ease-in-out
 @keyframes jig-all{from{rotate:-.35deg}to{rotate:.35deg}}
 </style>
 
+<script>
+/* توازن حجم الاسمين في العنوان مهما كان الخط المختار */
+(function(){var c=document.createElement('canvas').getContext('2d'),last='';
+ function fit(){var a=document.querySelector('.app-title .ar'),en=document.querySelector('.app-title .en');if(!a||!en)return;
+  var f=getComputedStyle(a).fontFamily,key=f+a.textContent+en.textContent;
+  (document.fonts?document.fonts.load('700 100px '+f,a.textContent+'H'):Promise.resolve()).catch(function(){}).then(function(){
+   c.font='700 100px '+f;var cap=c.measureText('H').actualBoundingBoxAscent,alef=c.measureText('ا').actualBoundingBoxAscent;
+   if(!cap||!alef)return;var k=Math.min(1.5,Math.max(.85,cap*1.15/alef));
+   a.style.setProperty('font-size',(1.15*k).toFixed(3)+'em','important')})}
+ var r=render;render=function(){r.apply(this,arguments);fit()};
+ new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['style','lang']});
+ if(document.fonts)document.fonts.addEventListener('loadingdone',fit);fit()})();
+/* تبقى الشاشة في مكانها بعد الضغط أو الإضافة داخل نفس القسم */
+(function(){
+ function inner(){var o=[];[].forEach.call(document.querySelectorAll('#v [data-key]'),function(card){[].forEach.call(card.querySelectorAll('*'),function(n,i){if(n.scrollTop||n.scrollLeft)o.push([card.dataset.key,i,n.scrollTop,n.scrollLeft])})});return o}
+ function card(k){return[].find.call(document.querySelectorAll('#v [data-key]'),function(n){return n.dataset.key===k})}
+ var shown=view,r=render;render=function(){var same=view===shown,o=same?inner():[];r.apply(this,arguments);shown=view;
+  o.forEach(function(x){var c=card(x[0]),n=c&&c.querySelectorAll('*')[x[1]];if(n){n.scrollTop=x[2];n.scrollLeft=x[3]}})};
+ var touched=0;['touchstart','wheel','keydown','pointerdown'].forEach(function(t){addEventListener(t,function(){touched++},{capture:true,passive:true})});
+ function hold(e){var t=e.target;if(!t.closest||!t.closest('#v'))return;
+  if(e.type==='click'&&t.closest('input,textarea,select,a[href],[data-a="tb"],[data-a="az"],[data-a="go"],[data-a="cover"],[data-t]'))return;
+  var was=view,y=scrollY,n=touched,c=t.closest('[data-key]'),k=c&&c.dataset.key,top=c&&c.getBoundingClientRect().top;
+  [0,120,400,900].forEach(function(ms){setTimeout(function(){
+   if(view!==was||touched!==n||document.querySelector('dialog[open]'))return;
+   var m=k&&card(k),d=m?m.getBoundingClientRect().top-top:y-scrollY;
+   if(Math.abs(d)>2)scrollBy({top:d,behavior:'instant'})},ms)})}
+ ['click','change','keydown'].forEach(function(t){document.addEventListener(t,function(e){if(t==='keydown'&&e.key!=='Enter')return;hold(e)},true)});
+})();
+</script>
 <script src="./social.js?v=52"></script>
 <script src="./community.js?v=23"></script>
 <script src="./avatars.js?v=9"></script>
