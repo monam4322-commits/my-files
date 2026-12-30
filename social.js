@@ -33,7 +33,7 @@ var main=document.querySelector('main.main');
 if(main){var st=document.createElement('style');st.textContent='main.main{position:relative}#sf-top{position:absolute;top:12px;left:12px;z-index:20;display:flex;gap:6px;direction:ltr}#sf-top button{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--bd,#8884);background:var(--card,#fff);color:var(--ac,#627061);cursor:pointer}#sf-top svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';document.head.appendChild(st);
 var top=document.createElement('div');top.id='sf-top';
 var ic={groups:['المجموعات','<path d="M4 4h16v16H4zM9 8v8M15 8v4"/>'],find:['البحث في تطبيقي','<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'],all:['المحادثة','<path d="M4 5h16v11H9l-5 4z"/>'],ntf:['الإشعارات','<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>']};
-top.innerHTML=Object.keys(ic).map(function(k){return'<button type="button" data-v="'+k+'" aria-label="'+ic[k][0]+'" title="'+ic[k][0]+'"><svg viewBox="0 0 24 24">'+ic[k][1]+'</svg></button>'}).join('');
+top.innerHTML='<button type="button" data-a="tb" data-t="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>'+Object.keys(ic).map(function(k){return'<button type="button" data-v="'+k+'" aria-label="'+ic[k][0]+'" title="'+ic[k][0]+'"><svg viewBox="0 0 24 24">'+ic[k][1]+'</svg></button>'}).join('');
 top.onclick=function(ev){var x=ev.target.closest('[data-v]');if(!x)return;if(x.dataset.v=='groups')return showGroups();open(x.dataset.v)};main.appendChild(top)}
 if(typeof NAV!=='undefined'){var at=NAV.findIndex(function(x){return x[0]=='letters'});if(at<0)at=NAV.length-2;NAV.splice(at+1,0,['friends','❧','الأصدقاء'],['groups','▤','المجموعات']);if(typeof render==='function')render()}
 document.addEventListener('click',function(ev){if(ev.target.closest('[data-t="friends"]')){ev.stopPropagation();ev.preventDefault();open('join')}},true);
@@ -70,7 +70,7 @@ function card(){
  var v=document.getElementById('v');if(!v||typeof view==='undefined'||view!='settings')return;
  var title=arrange(v);if(!title||!acc||document.getElementById('sf-acc'))return;
  var c=document.createElement('div');c.id='sf-acc';
- c.innerHTML='<hr><b>حسابي</b><label>الاسم العام (يظهر بجانب صورتك)<input id="sf-an" maxlength="40" value="'+e(acc.p.name)+'"></label><label>اسم المستخدم<input id="sf-au" dir="ltr" maxlength="21" autocapitalize="none" value="@'+e(acc.p.username)+'"></label><label>يوم الميلاد<input id="sf-ab" type="date" value="'+e(acc.pi.birth)+'"></label>'+gsel(acc.pi.gender)+'<button type="button" class="st" id="sf-as">حفظ</button> <button type="button" class="st" id="sf-av">'+(acc.p.show_online?'اتصالي: ظاهر':'اتصالي: مخفي')+'</button> <button type="button" class="st" id="sf-pu">🔔 تفعيل إشعارات هذا الجهاز</button> <button type="button" class="st" id="sf-ap">تغيير كلمة المرور</button><div id="sf-am" role="status"></div>';
+ c.innerHTML='<hr><b>حسابي</b><label>الاسم العام (يظهر بجانب صورتك)<input id="sf-an" maxlength="40" value="'+e(acc.p.name)+'"></label><label>اسم المستخدم<input id="sf-au" dir="ltr" maxlength="21" autocapitalize="none" value="@'+e(acc.p.username)+'"></label><label>يوم الميلاد<input id="sf-ab" type="date" value="'+e(acc.pi.birth)+'"></label>'+gsel(acc.pi.gender)+'<button type="button" class="st" id="sf-as">حفظ</button> <button type="button" class="st" id="sf-av">'+(acc.p.show_online?'اتصالي: ظاهر':'اتصالي: مخفي')+'</button> <button type="button" class="st" id="sf-pu" hidden>🔔 تفعيل إشعارات هذا الجهاز</button> <button type="button" class="st" id="sf-ap">تغيير كلمة المرور</button><div id="sf-am" role="status"></div>';
  title.appendChild(c);
  function msg(t){c.querySelector('#sf-am').textContent=t}
  c.querySelector('#sf-pu').onclick=function(){renew(msg)};
@@ -143,7 +143,7 @@ async function home(){if(box)box.className='';setTimeout(applySide);
  setTimeout(inbox);
  function sec(t,l,none){return l.length||none?'<div class="card"><h3>'+t+'</h3>'+(l.map(row).join('')||'<p>'+none+'</p>')+'</div>':''}
  if(mode=='chats')return put(head('المحادثات')+sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا محادثات بعد. أضيفي صديقاً من أيقونة البحث.'));
- put(head('المحادثة')+'<div class="card"><input id="sf-q" placeholder="ابحث بالاسم أو @username" autocapitalize="none">'+b('find','بحث','',1)+b('inv','دعوة صديق')+b('push','🔔 تفعيل إشعارات هذا الجهاز')+'<div id="sf-r"></div></div>'
+ put(head('المحادثة')+'<div class="card"><input id="sf-q" placeholder="ابحث بالاسم أو @username" autocapitalize="none">'+b('find','بحث','',1)+b('inv','دعوة صديق')+'<div id="sf-r"></div></div>'
  +sec('طلبات الصداقة',f.filter(function(x){return x.status!='accepted'&&x.b==uid}))
  +sec('أصدقائي',f.filter(function(x){return x.status=='accepted'}),'لا أصدقاء بعد. أرسل دعوة أو ابحث بالاسم.')
  +sec('طلبات أرسلتها',f.filter(function(x){return x.status!='accepted'&&x.a==uid})))
