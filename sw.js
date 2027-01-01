@@ -5,6 +5,15 @@ self.addEventListener('activate',e=>e.waitUntil(
 /* افتح من النسخة المحفوظة فورًا، وحدّثها في الخلفية للمرة القادمة */
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
+  /* صور التخزين: رابطها يتغير كل مرة، فنحفظها حسب المسار ولا نعيد تنزيلها */
+  if(r.method==='GET'&&r.destination==='image'&&u.pathname.indexOf('/storage/v1/object/sign/')>=0){
+    const key=u.origin+u.pathname;
+    e.respondWith(caches.open('sf-media').then(async c=>{
+      const m=await c.match(key);if(m)return m;
+      try{const res=await fetch(r.url,{mode:'cors',credentials:'omit'});
+        if(res.ok){await c.put(key,res.clone()).catch(()=>{});const k=await c.keys();for(const x of k.slice(0,Math.max(0,k.length-150)))await c.delete(x)}
+        return res}catch(x){return fetch(r)}
+    }).catch(()=>fetch(r)));return}
   const lib=u.href.indexOf('https://cdn.jsdelivr.net/npm/sortablejs@')===0;
   if(r.method!=='GET'||(u.origin!==location.origin&&!lib)||r.cache==='reload')return;
   /* فحص التحديث: من الشبكة، ونحفظ الصفحة الجديدة قبل إعادة التحميل */

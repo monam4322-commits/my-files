@@ -1178,7 +1178,9 @@ try{
 var uid=CU.id,g=SY.gen;
 for(var n=0;n<3;n++){
 var m=gm(),lm0=m.lm||0,snap=pl();
-var r=await SB.from('compass_journal').select('data,updated_at').eq('user_id',uid).maybeSingle();
+/* نسأل عن تاريخ آخر تعديل أولاً، ولا ننزّل البيانات إلا إذا تغيّرت */
+var r=await SB.from('compass_journal').select('updated_at').eq('user_id',uid).maybeSingle();
+if(!r.error&&r.data){if(m.base&&r.data.updated_at===m.base)r.data.data={habits:[]};else r=await SB.from('compass_journal').select('data,updated_at').eq('user_id',uid).maybeSingle()}
 if(g!==SY.gen){SY.again=1;break}
 if(r.error)throw r.error;
 if((gm().lm||0)!==lm0){SY.again=1;continue}
@@ -1209,6 +1211,7 @@ SB=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 badge('none');
 SB.auth.onAuthStateChange(function(ev,s){
 var u=(s&&s.user)||null,was=CU&&CU.id;CU=u;
+if(ev==='SIGNED_OUT'&&window.caches)caches.delete('sf-media');
 var moved=false;
 if(u||ev==='SIGNED_OUT'){var before=OWN;if(!switchOwner(u&&u.id)){CU=null;return}moved=before!==OWN}
 if((u&&u.id)!=was){
@@ -5043,7 +5046,7 @@ body:has(#v>.mc-pv:not(.mc-off)){overflow-x:clip!important;overflow-y:visible!im
   if(a==='chars'){var h=document.createElement('button');h.className='avbtn';h.hidden=true;document.body.appendChild(h);h.click();h.remove()}});
 })();
 </script>
-<script src="./social.js?v=56"></script>
+<script src="./social.js?v=57"></script>
 <script src="./community.js?v=24"></script>
 <script src="./avatars.js?v=9"></script>
 <script>

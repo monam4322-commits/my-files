@@ -150,12 +150,16 @@ async function home(){if(box)box.className='';setTimeout(applySide);
 /* قائمة المحادثات بأسلوب واتساب: آخر رسالة ووقتها وعدد غير المقروء */
 function seenKey(o){return'sf-seen-'+uid+'-'+o}
 function setSeen(o,id){try{if(id>+(localStorage.getItem(seenKey(o))||0))localStorage.setItem(seenKey(o),id)}catch(x){}}
-var inboxing=false;
+var inboxing=false,IB={};
 async function inbox(){
  if(inboxing||!box||chat||document.hidden||!box.querySelector('.r.wa'))return;inboxing=true;
- try{var r=await SB.from('messages').select('*').or('sender.eq.'+uid+',receiver.eq.'+uid).order('id',{ascending:false}).limit(300);if(r.error||!box||chat)return;
+ try{/* فحص خفيف كل 4 ثوانٍ، والتنزيل الكامل عند التغيير فقط (أو كل دقيقة) */
+  var q=function(c){return SB.from('messages').select(c).or('sender.eq.'+uid+',receiver.eq.'+uid).order('id',{ascending:false}).limit(300)};
+  var p=await q('id,read_at,edited'),sig=p.error?null:JSON.stringify(p.data);
+  if(!sig||IB.uid!==uid||IB.sig!==sig||Date.now()-IB.t>60000){var f=await q('*');if(f.error)return;IB={uid:uid,sig:sig,data:f.data,t:Date.now()}}
+  if(!box||chat)return;
   var rows=[].slice.call(box.querySelectorAll('.r.wa')),info={};
-  r.data.forEach(function(m){var o=m.sender==uid?m.receiver:m.sender,x=info[o]||(info[o]={last:m,got:[]});if(m.receiver==uid)x.got.push(m)});
+  IB.data.forEach(function(m){var o=m.sender==uid?m.receiver:m.sender,x=info[o]||(info[o]={last:m,got:[]});if(m.receiver==uid)x.got.push(m)});
   rows.forEach(function(el){var o=el.dataset.id,x=info[o];if(!x){el._id=0;return}var seen=null;try{seen=localStorage.getItem(seenKey(o))}catch(z){}
    /* أول مرة قبل تفعيل read_at: نعتبر القديم مقروءاً */
    if(seen===null&&!('read_at' in x.last)){setSeen(o,x.last.id);seen=x.last.id}
@@ -200,7 +204,7 @@ async function openChat(){box.className='chat';setTimeout(applySide);box.innerHT
  $('sf-t').onkeydown=function(k){if(k.key=='Enter'&&!k.isComposing)box.querySelector('[data-s="send"]').click()};
  $('sf-f').onchange=function(){var f=this.files[0];$('sf-fn').textContent=f?'📎 '+f.name:''};
  $('sf-add').onchange=async function(){var f=this.files[0];if(!f)return;try{var bl=await shrink(f);await idb('readwrite',function(o){return o.add(bl)});await myStickers()}catch(x){say('تعذّر إضافة الصورة')}};
- P.reply=P.edit=null;P.stars={};var c0=MC[uid+chat],l0=$('sf-l');if(c0){l0.innerHTML=l0._h=c0.h;l0._last=c0.last;l0.scrollTop=l0.scrollHeight}live();myStickers().catch(function(){});await load();clearInterval(timer);timer=setInterval(function(){if(document.hidden||rtOk&&Date.now()-polled<20000)return;polled=Date.now();load().catch(function(){})},2500)}
+ P.reply=P.edit=null;P.stars={};var c0=MC[uid+chat],l0=$('sf-l');if(c0){l0.innerHTML=l0._h=c0.h;l0._last=c0.last;l0.scrollTop=l0.scrollHeight}live();myStickers().catch(function(){});await load();clearInterval(timer);timer=setInterval(function(){if(document.hidden||rtOk&&Date.now()-polled<20000)return;polled=Date.now();load(true).catch(function(){})},2500)}
 var rt=null;
 var rtOk=false,polled=0; function live(){typingOn();rtOk=false;if(rt){SB.removeChannel(rt);rt=null}if(!chat||!SB.channel)return;rt=SB.channel('sf-'+Date.now()).on('postgres_changes',{event:'*',schema:'public',table:'messages'},function(){rtOk=true;load().catch(function(){})}).subscribe()}
 /* «جاري الكتابة»: بث لحظي لا يُحفظ في قاعدة البيانات */
@@ -252,15 +256,21 @@ function icon(p){return'<svg viewBox="0 0 24 24">'+p+'</svg>'}
 function chatHtml(n,un,live){return'<header>'+b('x','→')+'<button class="who" data-s="info"><span class="a'+(live?' on':'')+'" data-av="'+chat+'">'+e(n.charAt(0))+'</span><span class="n">'+e(n)+'<small>'+(live?'متصل الآن':e(un))+'</small></span></button><button type="button" class="sdb" data-s="side" title="جانبية / ملء الشاشة" aria-label="جانبية أو ملء الشاشة">◧</button></header><div id="sf-m" role="status"></div><button id="sf-pin" data-s="jump" hidden></button><div id="sf-l"></div>'
  +'<div id="sf-st" hidden><label class="add">＋<input id="sf-add" type="file" accept="image/*" hidden></label><span id="sf-my" style="display:contents"></span>'+'</div><div id="sf-ex" hidden><label>تُفتح الرسالة في<input id="sf-d" type="datetime-local"></label></div><div id="sf-ac" hidden></div><div id="sf-fn"></div>'
  +'<footer><button data-s="tg" data-id="sf-st" aria-label="ملصقات">'+icon('<circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9v1M15 9v1"/>')+'</button><label aria-label="إرفاق ملف">'+icon('<path d="M8 12l6-6a3 3 0 014 4l-8 8a5 5 0 01-7-7l8-8"/>')+'<input id="sf-f" type="file" hidden></label><button data-s="tg" data-id="sf-ex" aria-label="رسالة للمستقبل">'+icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+'</button><input id="sf-t" placeholder="رسالة…" maxlength="4000" enterkeyhint="send"><button class="p" data-s="send" aria-label="إرسال">'+icon('<path d="M20 4L3 11l7 3 3 7z"/>')+'</button></footer>'}
-async function load(){
+var LS={};
+function msgSig(d){return JSON.stringify(d.map(function(m){return[m.id,m.read_at,m.edited,m.pinned,m.reactions]}))}
+async function load(light){
  var o=chat;if(!o||!CU)return;
- var d=ok(await SB.from('messages').select('*').or('and(sender.eq.'+uid+',receiver.eq.'+o+'),and(sender.eq.'+o+',receiver.eq.'+uid+')').order('id',{ascending:false}).limit(100)).reverse();var since=lget('clr');if(since)d=d.filter(function(m){return m.created_at>since});P.msgs=d;var sr=await SB.from('stars').select('msg_id').in('msg_id',d.map(function(m){return m.id}));P.stars={};(sr.data||[]).forEach(function(x){P.stars[x.msg_id]=1});
+ var mine='and(sender.eq.'+uid+',receiver.eq.'+o+'),and(sender.eq.'+o+',receiver.eq.'+uid+')';
+ /* المؤقّت الدوري: إن لم يتغير شيء لا نعيد تنزيل الرسائل */
+ if(light===true&&LS.k===uid+o&&Date.now()-LS.t<60000){var p=await SB.from('messages').select('id,read_at,edited,pinned,reactions').or(mine).order('id',{ascending:false}).limit(100);if(!p.error&&msgSig(p.data)===LS.sig)return}
+ var d=ok(await SB.from('messages').select('*').or(mine).order('id',{ascending:false}).limit(100)),sig=msgSig(d);d.reverse();var since=lget('clr');if(since)d=d.filter(function(m){return m.created_at>since});P.msgs=d;var sr=await SB.from('stars').select('msg_id').in('msg_id',d.map(function(m){return m.id}));P.stars={};(sr.data||[]).forEach(function(x){P.stars[x.msg_id]=1});
  var pin=d.filter(function(m){return m.pinned}).pop(),pb=$('sf-pin');if(pb){pb.hidden=!pin;if(pin){pb.textContent='📌 '+peek(pin);pb.dataset.id=pin.id}}
  for(var m of d)if(m.file&&/\.(png|jpe?g|gif|webp)$/i.test(m.file)&&!urls[m.file]){var su=await SB.storage.from('chat').createSignedUrl(m.file,3600);if(su.data)urls[m.file]=su.data.signedUrl}
  var l=$('sf-l');if(!l||chat!=o)return;var day='';
  var h=d.map(function(m){var dt=new Date(m.created_at),k=dt.toLocaleDateString('ar',{day:'numeric',month:'long'}),sep=k!=day?'<div class="day">'+(day=k)+'</div>':'',st=(m.body||'').indexOf('[s]')==0&&STK.indexOf(m.body.slice(3))>=0;
   return sep+'<div class="m'+(m.sender==uid?' me':'')+(st||m.fname=='__sticker'?' sk':'')+'" data-mid="'+m.id+'">'+(m.fwd?'<small class="fw">↪ مُعاد توجيهها</small>':'')+(m.reply_to?'<div class="qt">'+e(peek(d.find(function(q){return q.id==m.reply_to})))+'</div>':'')+(Date.parse(m.open_at)>Date.now()?'<small>⏳ تُفتح '+e(new Date(m.open_at).toLocaleString('ar'))+'</small><br>':'')+(urls[m.file]&&m.fname=='__sticker'?'<button class="got" data-s="keep" data-id="'+e(m.file)+'"><img src="'+e(urls[m.file])+'" alt="ملصق"></button>':urls[m.file]?'<a href="'+e(urls[m.file])+'" target="_blank" rel="noopener"><img src="'+e(urls[m.file])+'" alt="'+e(m.fname)+'"></a>':m.file?b('file','📎 '+e(m.fname),e(m.file)):'')+e(st?m.body.slice(3):m.body)+'<small class="tm">'+dt.toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})+''+(m.edited?' · معدّلة':'')+ticks(m)+(P.stars[m.id]?' ★':'')+(m.pinned?' 📌':'')+'</small>'+reacts(m)+'</div>'}).join('')||'<div class="day">ابدئي المحادثة</div>';
  if(!document.hidden)d.forEach(function(m){if(m.sender==o)setSeen(o,m.id)});
+ LS=document.hidden?{}:{k:uid+o,sig:sig,t:Date.now()};
  markRead(o,d).catch(function(x){console.warn(x)});
  if(l._h!==h){if(d.length&&l._last!==d[d.length-1].id&&d[d.length-1].sender==o)showTyping(false);var ty=$('sf-typing');l._h=h;l.innerHTML=h;drawPend();if(ty)l.appendChild(ty);var near=l._last!==(d.length&&d[d.length-1].id);l._last=d.length&&d[d.length-1].id;if(near)l.scrollTop=l.scrollHeight}MC[uid+o]={h:l._h,last:l._last};}
 var pend=[],queue=Promise.resolve(),pendUid=null;
