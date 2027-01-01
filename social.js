@@ -61,17 +61,16 @@ var vEl=document.getElementById('v');if(vEl)new MutationObserver(function(){card
 function cardOf(v,k){return v.querySelector('[data-key="'+k+'"]')||(typeof tt==='function'?v.querySelector('[data-key="'+tt(k)+'"]'):null)}
 function arrange(v){
  var inp=v.querySelector('input[data-sk="tAr"]'),title=inp&&inp.parentNode,font=cardOf(v,'خط النصوص'),size=cardOf(v,'حجم النص');if(!title)return null;
- var na=title.querySelector('[data-sk="nAr"]');if(na&&na.previousElementSibling)na.previousElementSibling.style.display='none';
- if(font){var box2=font.querySelector('.fitbox')||font,sel=title.querySelector(':scope>select');
-  if(sel){var lb=sel.previousElementSibling;if(lb)box2.appendChild(lb);box2.appendChild(sel)}
+
+ if(font){var box2=font.querySelector('.fitbox')||font;
   if(size&&size.style.display!='none'){var sb=size.querySelector('.fitbox')||size,h=document.createElement('label');h.textContent=typeof tt==='function'?tt('حجم النص'):'حجم النص';box2.appendChild(h);var seg=sb.querySelector('.seg');if(seg){box2.appendChild(seg);size.style.display='none'}else h.remove()}}
  return title}
 function card(){
  var v=document.getElementById('v');if(!v||typeof view==='undefined'||view!='settings')return;
  var title=arrange(v);if(!title||!acc||document.getElementById('sf-acc'))return;
- var c=document.createElement('div');c.id='sf-acc';
- c.innerHTML='<hr><b>حسابي</b><label>الاسم العام (يظهر بجانب صورتك)<input id="sf-an" maxlength="40" value="'+e(acc.p.name)+'"></label><label>اسم المستخدم<input id="sf-au" dir="ltr" maxlength="21" autocapitalize="none" value="@'+e(acc.p.username)+'"></label><label>يوم الميلاد<input id="sf-ab" type="date" value="'+e(acc.pi.birth)+'"></label>'+gsel(acc.pi.gender)+'<button type="button" class="st" id="sf-as">حفظ</button> <button type="button" class="st" id="sf-av">'+(acc.p.show_online?'اتصالي: ظاهر':'اتصالي: مخفي')+'</button> <button type="button" class="st" id="sf-pu" hidden>🔔 تفعيل إشعارات هذا الجهاز</button> <button type="button" class="st" id="sf-ap">تغيير كلمة المرور</button><div id="sf-am" role="status"></div>';
- title.appendChild(c);
+ var c=document.createElement('div');c.id='sf-acc';c.className='c';
+ c.innerHTML='<h2>حسابي</h2><label>الاسم العام (يظهر بجانب صورتك)<input id="sf-an" maxlength="40" value="'+e(acc.p.name)+'"></label><label>اسم المستخدم<input id="sf-au" dir="ltr" maxlength="21" autocapitalize="none" value="@'+e(acc.p.username)+'"></label><label>يوم الميلاد<input id="sf-ab" type="date" value="'+e(acc.pi.birth)+'"></label>'+gsel(acc.pi.gender)+'<button type="button" class="st" id="sf-as">حفظ</button> <button type="button" class="st" id="sf-av">'+(acc.p.show_online?'اتصالي: ظاهر':'اتصالي: مخفي')+'</button> <button type="button" class="st" id="sf-pu" hidden>🔔 تفعيل إشعارات هذا الجهاز</button> <button type="button" class="st" id="sf-ap">تغيير كلمة المرور</button><div id="sf-am" role="status"></div>';
+ v.appendChild(c);
  function msg(t){c.querySelector('#sf-am').textContent=t}
  c.querySelector('#sf-pu').onclick=function(){renew(msg)};
  c.querySelector('#sf-ap').onclick=function(){open('reset')};
